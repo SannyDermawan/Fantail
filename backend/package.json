@@ -1,0 +1,35 @@
+{
+  "name": "fantail-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "tick": "tsx src/scripts/tick.ts",
+    "build-replay": "tsx src/scripts/build-replay.ts",
+    "create-sponsored-season": "tsx src/scripts/create-sponsored-season.ts",
+    "build-pool": "tsx src/scripts/build-pool.ts",
+    "open-season": "tsx src/scripts/open-season.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@libsql/client": "^0.18.0",
+    "@solana-mobile/skr-genesis-token": "^1.0.1",
+    "@solana/kit": "^8.6.0",
+    "bs58": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "hono": "^5.0.1",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

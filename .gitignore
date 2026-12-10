@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+scripts/brand/node_modules/
+app/.claude/
+app/.agents/
