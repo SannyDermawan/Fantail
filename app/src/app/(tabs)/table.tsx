@@ -9,12 +9,13 @@ import { useMainSeason, useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
 import { Countdown } from '../../ui/countdown'
 import { IconCaptain } from '../../ui/icons'
-import { AnimatedNumber, Attribution, BotBadge, Press, Skeleton } from '../../ui/kit'
+import { AnimatedNumber, Attribution, Press, Skeleton } from '../../ui/kit'
 import { color, font, radius, signColor, type } from '../../ui/theme'
 
 export default function Table() {
   const insets = useSafeAreaInsets()
-  const { main, tiers } = useMainSeason()
+  const { main: upcoming, live, tiers } = useMainSeason()
+  const main = live ?? upcoming
   const me = useMe()
   const { address } = useWallet()
   const myTier = me.data?.manager?.tier ?? 3
@@ -154,7 +155,6 @@ function Row({ r, me, captain, locked, pinned }: { r: StandingRow; me: boolean; 
         <Text numberOfLines={1} style={{ fontFamily: font.bodySemi, fontSize: 15, color: color.text, flexShrink: 1 }}>
           {me ? 'You' : r.name}
         </Text>
-        {r.isBot ? <BotBadge /> : null}
       </View>
       <View style={{ width: 60, flexDirection: 'row', alignItems: 'center', gap: 3 }}>
         {locked && captain ? (

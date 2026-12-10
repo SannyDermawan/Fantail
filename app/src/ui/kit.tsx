@@ -47,8 +47,15 @@ export function Press({
 }) {
   const s = useSharedValue(1)
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }))
+  // Outer layout (flex, size, position, margins) belongs to the Pressable so it takes part in the parent's layout;
+  // the inner view keeps the visual style and the press scale.
+  const { flex, flexGrow, flexShrink, flexBasis, width, minWidth, maxWidth, alignSelf, position, top, left, right, bottom, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical, zIndex, ...inner } =
+    (StyleSheet.flatten(style) ?? {}) as ViewStyle
+  const outer = { flex, flexGrow, flexShrink, flexBasis, width, minWidth, maxWidth, alignSelf, position, top, left, right, bottom, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical, zIndex }
+  const hasWidth = width != null || flex != null || flexGrow != null || alignSelf === 'stretch'
   return (
     <Pressable
+      style={outer}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
@@ -61,7 +68,7 @@ export function Press({
       onLongPress={onLongPress}
       delayLongPress={350}
     >
-      <Animated.View style={[style, a, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
+      <Animated.View style={[inner, hasWidth && { flexGrow: 1 }, a, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
     </Pressable>
   )
 }

@@ -82,7 +82,7 @@ export function TokenCard({
   captain?: boolean
   replay?: boolean
 }) {
-  const h = Math.round(width * 1.36)
+  const h = Math.round(width * 1.46)
   const flags = riskFlags(t)
   const dim = state !== 'default'
   return (
@@ -119,7 +119,7 @@ export function TokenCard({
         ) : (
           <>
             <Stat label="Liq" value={fmtUsd(t.liquidity)} />
-            <Stat label="Holders" value={fmtNum(t.holders)} />
+            <Stat label="Holders" value={fmtNum(t.holders)} right />
           </>
         )}
       </View>
@@ -128,9 +128,9 @@ export function TokenCard({
   )
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, right }: { label: string; value: string; right?: boolean }) {
   return (
-    <View>
+    <View style={{ alignItems: right ? 'flex-end' : 'flex-start' }}>
       <Text style={{ fontFamily: font.displaySemi, fontSize: 14, color: color.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
       <Text style={{ fontFamily: font.bodyMedium, fontSize: 10, color: color.text3 }}>{label}</Text>
     </View>

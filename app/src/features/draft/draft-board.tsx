@@ -1,8 +1,8 @@
 // The draft board: a pitch with five slots, a budget bar and a hand of token cards.
 // Drag a card up onto the pitch (or tap it, then "Add to squad"). Tap a filled slot to make it captain or remove it.
-import { useEffect, useMemo, useState } from 'react'
-import { FlatList, Text, View, useWindowDimensions } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Text, View, useWindowDimensions } from 'react-native'
+import { FlatList, Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -116,6 +116,7 @@ export function DraftBoard({
 
       <FlatList
         horizontal
+        extraData={picks}
         data={sorted}
         keyExtractor={(t) => t.address}
         showsHorizontalScrollIndicator={false}
@@ -320,29 +321,45 @@ function DraggableCard({
   const x = useSharedValue(0)
   const y = useSharedValue(0)
   const lift = useSharedValue(0)
-  const pan = Gesture.Pan()
-    .activeOffsetY([-14, 14])
-    .failOffsetX([-16, 16])
-    .onStart(() => {
-      lift.value = withTiming(1, { duration: 120 })
-      runOnJS(haptic.light)()
-    })
-    .onUpdate((e) => {
-      x.value = e.translationX
-      y.value = Math.min(20, e.translationY)
-    })
-    .onEnd((e) => {
-      if (e.translationY < -110) runOnJS(onDropUp)()
-      x.value = withSpring(0, spring.snap)
-      y.value = withSpring(0, spring.snap)
-      lift.value = withTiming(0, { duration: 160 })
-    })
-  const tap = Gesture.Tap()
-    .maxDuration(250)
-    .onEnd(() => {
-      runOnJS(haptic.select)()
-      runOnJS(onTap)()
-    })
+  // Gestures are built once; the latest callbacks are read through refs so a re-render never re-creates the handlers.
+  const dropRef = useRef(onDropUp)
+  const tapRef = useRef(onTap)
+  dropRef.current = onDropUp
+  tapRef.current = onTap
+  const drop = useCallback(() => {
+    dropRef.current()
+  }, [])
+  const tapped = useCallback(() => {
+    haptic.select()
+    tapRef.current()
+  }, [])
+  const gesture = useMemo(() => {
+    const pan = Gesture.Pan()
+      .activeOffsetY([-14, 14])
+      .failOffsetX([-16, 16])
+      .onStart(() => {
+        lift.value = withTiming(1, { duration: 120 })
+        runOnJS(haptic.light)()
+      })
+      .onUpdate((e) => {
+        x.value = e.translationX
+        y.value = Math.min(20, e.translationY)
+      })
+      .onEnd((e) => {
+        if (e.translationY < -110) runOnJS(drop)()
+      })
+      .onFinalize(() => {
+        x.value = withSpring(0, spring.snap)
+        y.value = withSpring(0, spring.snap)
+        lift.value = withTiming(0, { duration: 160 })
+      })
+    const tap = Gesture.Tap()
+      .maxDuration(250)
+      .onEnd(() => {
+        runOnJS(tapped)()
+      })
+    return Gesture.Exclusive(pan, tap)
+  }, [])
   const a = useAnimatedStyle(() => ({
     zIndex: lift.value > 0 ? 10 : 0,
     transform: [
@@ -355,7 +372,7 @@ function DraggableCard({
     elevation: lift.value * 16,
   }))
   return (
-    <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+    <GestureDetector gesture={gesture}>
       <Animated.View style={[{ shadowColor: '#000', shadowRadius: 24, shadowOffset: { width: 0, height: 12 } }, a]} accessibilityRole="button" accessibilityLabel={`${t.symbol}, ${t.cost} credits`}>
         <TokenCard t={t} width={width} state={state} replay={replay} />
       </Animated.View>

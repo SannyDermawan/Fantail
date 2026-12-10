@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { askNotificationPermission, checkAndNotify } from '../../features/notify/background'
 import { useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
-import { IconCheck, IconChevron, IconDown, IconUp } from '../../ui/icons'
+import { IconChevron, IconDown, IconUp } from '../../ui/icons'
 import { Button, Chip, Press } from '../../ui/kit'
 import { color, font, radius, type } from '../../ui/theme'
 
@@ -49,7 +49,7 @@ export default function Me() {
           <Card>
             <Text style={type.label}>Wallet</Text>
             <Text style={[type.stat, { marginTop: 4 }]} selectable>
-              {wallet.address}
+              {wallet.address ? `${wallet.address.slice(0, 6)}…${wallet.address.slice(-6)}` : ''}
             </Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Chip label={m ? TIER[m.tier] : 'League One'} tone="gold" />
@@ -108,7 +108,6 @@ export default function Me() {
         <IconChevron />
       </Press>
       <Press onPress={() => router.push('/rules')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
-        <IconCheck size={18} c={color.text2} />
         <Text style={[type.body, { color: color.text2, flex: 1 }]}>Rules and scoring</Text>
         <IconChevron />
       </Press>

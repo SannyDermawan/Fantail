@@ -72,4 +72,6 @@ for (let lock = latestEnd - 7 * 86400; lock >= latestEnd - 4 * 7 * 86400; lock -
 }
 if (!best) throw new Error('no usable week')
 writeFileSync('data/replay.json', JSON.stringify(best.replay))
+// The app bundles the same file as an offline fallback.
+if (existsSync('../app/assets')) writeFileSync('../app/assets/replay.json', JSON.stringify(best.replay))
 console.log(`chosen week ${best.replay.week.label} (${HOUR}s steps, ${best.replay.hours.length} hours)`)

@@ -21,5 +21,8 @@ export function useMainSeason() {
   const q = useLeagues()
   const seasons = q.data?.leagues ?? []
   const main = seasons.filter((s) => s.kind === 'divisions').sort((a, b) => b.lockTs - a.lockTs)[0]
-  return { ...q, main, seasons, tiers: q.data?.tiers ?? [] }
+  // The season being played right now (locked, not finished), for the table and live views.
+  const now = Date.now() / 1000
+  const live = seasons.filter((s) => s.kind === 'divisions' && s.lockTs <= now && now < s.endTs).sort((a, b) => b.lockTs - a.lockTs)[0]
+  return { ...q, main, live, seasons, tiers: q.data?.tiers ?? [] }
 }

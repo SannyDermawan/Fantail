@@ -85,7 +85,7 @@ export default function Team() {
           <Text style={type.label}>{d.season.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
             <View>
-              <AnimatedNumber value={d.team} signed style={{ fontFamily: font.display, fontSize: 72, lineHeight: 76, color: color.text }} duration={900} />
+              <AnimatedNumber value={d.team} signed style={{ fontFamily: font.display, fontSize: 72, lineHeight: 76, color: signColor(d.team) }} duration={900} />
               <Text style={type.label}>{before ? 'Scores start at lock' : 'Team score, % points'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}>

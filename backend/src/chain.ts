@@ -180,3 +180,63 @@ export async function readSeason(chainId: number) {
   const squads = d.readUInt32LE(o)
   return { pda, authority, sponsor, prizeMint, lockTs, endTs, resultsHash, finalized, funded, paid, squads }
 }
+
+// ---- Sponsor side (devnet demo): a labelled test mint, the sponsor's token account, and fund_prize ----
+import { getCreateAccountInstruction } from '@solana-program/system'
+import {
+  findAssociatedTokenPda,
+  getCreateAssociatedTokenIdempotentInstruction,
+  getInitializeMint2Instruction,
+  getMintSize,
+  getMintToInstruction,
+  TOKEN_PROGRAM_ADDRESS,
+} from '@solana-program/token'
+import { generateKeyPairSigner } from '@solana/kit'
+
+/** Creates a devnet test mint owned by `payer` and mints `amount` base units to the payer's token account. */
+export async function createTestMint(payer: KeyPairSigner, decimals: number, amount: bigint) {
+  const mint = await generateKeyPairSigner()
+  const space = getMintSize()
+  const lamports = await rpc.getMinimumBalanceForRentExemption(BigInt(space)).send()
+  const [ata] = await findAssociatedTokenPda({ owner: payer.address, mint: mint.address, tokenProgram: TOKEN_PROGRAM_ADDRESS })
+  const tx = await send(payer, [
+    getCreateAccountInstruction({ payer, newAccount: mint, lamports, space, programAddress: TOKEN_PROGRAM_ADDRESS }),
+    getInitializeMint2Instruction({ mint: mint.address, decimals, mintAuthority: payer.address, freezeAuthority: null }),
+    getCreateAssociatedTokenIdempotentInstruction({ payer, ata, owner: payer.address, mint: mint.address }),
+    getMintToInstruction({ mint: mint.address, token: ata, mintAuthority: payer, amount }),
+  ] as Instruction[])
+  return { mint: mint.address, ata, tx }
+}
+
+/** fund_prize: the sponsor moves `amount` of `mint` from its token account into the season vault. */
+export async function fundPrizeOnChain(sponsor: KeyPairSigner, chainId: number, mint: Address, sponsorToken: Address, amount: bigint) {
+  const season = await seasonPda(chainId)
+  const vault = await vaultPda(season)
+  const data = Buffer.concat([disc('fund_prize'), u64(amount)])
+  const tx = await send(sponsor, [
+    {
+      programAddress: PROGRAM_ID,
+      accounts: [
+        { address: sponsor.address, role: AccountRole.WRITABLE_SIGNER, signer: sponsor } as any,
+        { address: season, role: AccountRole.WRITABLE },
+        { address: mint, role: AccountRole.READONLY },
+        { address: sponsorToken, role: AccountRole.WRITABLE },
+        { address: vault, role: AccountRole.WRITABLE },
+        { address: TOKEN, role: AccountRole.READONLY },
+        { address: SYSTEM, role: AccountRole.READONLY },
+      ],
+      data,
+    },
+  ])
+  return { vault, tx }
+}
+
+/** The owner's associated token account for `mint`, created (paid by the authority) if missing. */
+export async function ensureTokenAccount(owner: Address, mint: Address): Promise<Address> {
+  const auth = await getAuthority()
+  if (!auth) throw new Error('FANTAIL_AUTHORITY_SECRET not set')
+  const [ata] = await findAssociatedTokenPda({ owner, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS })
+  const acc = await rpc.getAccountInfo(ata, { encoding: 'base64' }).send()
+  if (!acc.value) await send(auth, [getCreateAssociatedTokenIdempotentInstruction({ payer: auth, ata, owner, mint }) as Instruction])
+  return ata
+}

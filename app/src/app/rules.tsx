@@ -10,7 +10,7 @@ const RULES: [string, string][] = [
   ['Lock', 'Your squad is locked on Solana devnet before the season starts. The squad is saved as a hash, so nobody can change it, us included.'],
   ['Scoring', 'Each token scores its price change from lock, using the average of the last 6 hourly closes so one wick cannot decide a week. Scores run from -100 to +300.'],
   ['Team score', 'Captain counts twice, the other four once, divided by 6.'],
-  ['Rugs', 'A token that loses its liquidity (under $10k), drops more than 80% from lock, or trades at 10% of its lock price is marked rugged and scores -100 for the rest of the season.'],
+  ['Rugs', 'A token is marked rugged when its pool liquidity falls under $10k or by more than 80% since lock, or when its price falls to 10% of the lock price or lower. A rugged token scores -100 for the rest of the season.'],
   ['One transfer', 'From day 2 to the end you can swap one token, once.'],
   ['Divisions', 'Divisions of 20. Top 3 go up, bottom 3 go down. New managers start in League One. Empty seats are filled by bots, always labelled BOT.'],
   ['Ties', 'Equal scores go to the squad that locked earlier.'],

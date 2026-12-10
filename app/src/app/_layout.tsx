@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppIdentity, createSolanaDevnet, MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { registerBackgroundTask } from '../features/notify/background'
 import { color } from '../ui/theme'
@@ -24,6 +25,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {})
 const devnet = createSolanaDevnet()
 export const identity: AppIdentity = { name: 'Fantail', uri: 'https://fantail.app', icon: 'favicon.png' }
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
+
+// A solid strip behind the status bar, so scrolled content never runs under the clock and icons.
+function StatusScrim() {
+  const { top } = useSafeAreaInsets()
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: color.bg }} />
+}
 
 export default function Layout() {
   const [loaded] = useFonts({
@@ -47,6 +54,7 @@ export default function Layout() {
         <MobileWalletProvider cluster={devnet} identity={identity}>
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg }, animation: 'slide_from_right', animationDuration: 280 }} />
+          <StatusScrim />
         </MobileWalletProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

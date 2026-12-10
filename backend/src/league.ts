@@ -16,6 +16,7 @@ import {
   teamScore,
   validateSquad,
   windowPrice,
+  type Candle,
   type Squad,
 } from './scoring.js'
 import { get, list, put } from './store.js'
@@ -41,7 +42,7 @@ export interface Season {
   createdAt: number
   sgtOnly: boolean
   sponsor?: { name: string; prizeLabel: string; prizeAmount: number; prizeMint?: string; vault?: string; fundTx?: string; excluded: string[] }
-  onchain?: { seasonPda?: string; createTx?: string; finalizeTx?: string; resultsHash?: string }
+  onchain?: { seasonPda?: string; createTx?: string; finalizeTx?: string; resultsHash?: string; payTx?: string; winner?: string }
   finalized?: boolean
   inviteCode?: string // private leagues
 }
@@ -224,7 +225,8 @@ export async function seedBots(seasonId: string) {
     for (const m of (await listManagers()).filter((x) => x.isBot && x.tier === tier && x.division === division)) {
       if (await getSquad(seasonId, m.id)) continue
       const kind = BOTS.find((b) => m.name.startsWith(b.name))!.kind
-      const sq = botSquad(poolTokens, kind, pool.budget)
+      const variant = Math.max(0, Number(/(\d+)$/.exec(m.name)?.[1] ?? 1) - 1)
+      const sq = botSquad(poolTokens, kind, pool.budget, variant)
       const salt = 'bot'
       await put(`squad:${seasonId}:${m.id}`, {
         ...sq,
@@ -268,12 +270,37 @@ export async function tickSeason(seasonId: string, at = now()): Promise<LiveScor
       continue
     }
     const r = scoreToken(t.address, lockPrice, price, { lockLiquidity, liquidity }, p?.rugged ?? false)
-    const series = [...(p?.series ?? []).filter(([h]) => h < asOf), [asOf, Math.round(r.score * 100) / 100] as [number, number]].slice(-200)
+    const series = scoreHistory(candles, lockPrice, season.lockTs, asOf, p?.series ?? [])
+    series.push([asOf, Math.round(r.score * 100) / 100])
     prev.tokens[t.address] = { address: t.address, symbol: t.symbol, lockPrice, lockLiquidity, price, liquidity, score: r.score, rugged: r.rugged, series }
   }
   const live: LiveScores = { season: seasonId, asOf, updatedAt: now(), tokens: prev.tokens }
   await put(`live:${seasonId}`, live)
   return live
+}
+
+/**
+ * Hourly score points from lock to asOf (exclusive), rebuilt from the candles already fetched,
+ * so a sparkline has a full history even if the server missed ticks. Historical points use the
+ * price rule for rugs only (past liquidity is not known); a rug stays sticky from that hour on.
+ * Hours with no candle data keep any point stored earlier.
+ */
+export function scoreHistory(candles: Candle[], lockPrice: number, lockTs: number, asOf: number, stored: [number, number][]): [number, number][] {
+  const known = new Map(stored)
+  const out: [number, number][] = []
+  let rugged = false
+  for (let h = lockTs + HOUR; h < asOf; h += HOUR) {
+    const price = windowPrice(candles, h)
+    if (price == null) {
+      const old = known.get(h)
+      if (old != null) out.push([h, old])
+      continue
+    }
+    const r = scoreToken('', lockPrice, price, { lockLiquidity: 0, liquidity: null }, rugged)
+    rugged = r.rugged
+    out.push([h, Math.round(r.score * 100) / 100])
+  }
+  return out.slice(-199)
 }
 
 export interface StandingRow {

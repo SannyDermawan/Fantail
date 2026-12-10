@@ -43,7 +43,7 @@ export default function Prizes() {
                 <Text style={type.label}>Prize in escrow</Text>
                 <Text style={{ fontFamily: font.display, fontSize: 34, color: color.gold }}>{s.sponsor?.prizeLabel}</Text>
                 <Text style={type.micro}>
-                  {l.chain ? `${l.chain.funded} funded, ${l.chain.paid} paid on devnet` : 'Escrow not funded yet'}
+                  {l.chain && l.chain.funded !== "0" ? `${(Number(l.chain.funded) / 1e6).toLocaleString("en-US")} funded, ${(Number(l.chain.paid) / 1e6).toLocaleString("en-US")} paid out, on devnet` : "Escrow not funded yet"}
                   {q.data?.skrUsd ? `  ·  SKR on mainnet today ${fmtUsd(q.data.skrUsd)} (CoinGecko)` : ''}
                 </Text>
                 {l.vaultExplorer ? (
@@ -67,7 +67,7 @@ export default function Prizes() {
         <View style={{ borderRadius: 18, backgroundColor: color.surface2, padding: 16, gap: 6 }}>
           <Text style={type.ticker}>Run a league for your community</Text>
           <Text style={[type.body, { color: color.text2 }]}>
-            Sponsors pick the token category and fund the prize into escrow. Their own token is left out of the pool so nobody can pump it for points. See the README section For sponsors.
+            Sponsors pick the token category and fund the prize into escrow. Their own token is left out of the pool so nobody can pump it for points.
           </Text>
         </View>
         <Attribution />

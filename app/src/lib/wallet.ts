@@ -8,7 +8,10 @@ import { commitSquadInstruction, sendWithWallet } from './program'
 
 export function useWallet() {
   const w = useMobileWallet()
-  const addr = w.account?.address?.toString() ?? null
+  // Development builds only: EXPO_PUBLIC_DEV_VIEW_AS shows a wallet's screens read-only on an emulator with no wallet app.
+  // Release builds ignore it (__DEV__ is false), and it never signs anything.
+  const viewAs = __DEV__ ? (process.env.EXPO_PUBLIC_DEV_VIEW_AS ?? null) : null
+  const addr = w.account?.address?.toString() ?? viewAs
 
   async function ensureConnected() {
     if (w.account) return w.account.address.toString()

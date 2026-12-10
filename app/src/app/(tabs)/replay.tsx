@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query'
 import * as Notifications from 'expo-notifications'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DraftBoard, SQUAD_SIZE } from '../../features/draft/draft-board'
@@ -22,7 +23,8 @@ export default function Replay() {
   const insets = useSafeAreaInsets()
   // Prefer the server copy; fall back to the copy shipped in the APK so replay works offline.
   const q = useQuery({ queryKey: ['replay'], queryFn: api.replay, retry: 0 })
-  const r: any = q.data ?? (q.isError ? bundled : null)
+  const fallback: any = (bundled as any).empty ? null : bundled
+  const r: any = q.data ?? (q.isError ? fallback : null)
   const [phase, setPhase] = useState<Phase>('draft')
   const [picks, setPicks] = useState<string[]>([])
   const [captain, setCaptain] = useState<string | null>(null)
@@ -128,7 +130,7 @@ export default function Replay() {
           <View style={{ height: 6, borderRadius: 3, backgroundColor: color.surface2, marginTop: 12, overflow: 'hidden' }}>
             <View style={{ width: `${(hour / hours) * 100}%`, height: 6, backgroundColor: color.gold }} />
           </View>
-          <AnimatedNumber value={you} signed duration={250} style={{ fontFamily: font.display, fontSize: 72, lineHeight: 78, color: color.text, marginTop: 10 }} />
+          <AnimatedNumber value={you} signed duration={250} style={{ fontFamily: font.display, fontSize: 72, lineHeight: 78, color: signColor(you), marginTop: 10 }} />
           <Text style={type.label}>Your team score</Text>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>

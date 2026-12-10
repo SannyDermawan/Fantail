@@ -38,9 +38,15 @@ function order(pool: PoolToken[], kind: BotKind): PoolToken[] {
   }
 }
 
-/** Greedy pick in strategy order; skip a token if taking it would leave no room for the cheapest fill. */
-export function botSquad(pool: PoolToken[], kind: BotKind, budget: number): Squad {
-  const ranked = order(pool, kind)
+/**
+ * Greedy pick in strategy order; skip a token if taking it would leave no room for the cheapest fill.
+ * `variant` (0 = the pure strategy) starts the pick further down the ranking, so the five seats of one strategy in a
+ * division are not identical squads. Still deterministic and public: BOT Momentum 3 always skips the top 2 first.
+ */
+export function botSquad(pool: PoolToken[], kind: BotKind, budget: number, variant = 0): Squad {
+  const full = order(pool, kind)
+  const v = Math.max(0, Math.min(variant, full.length - 1))
+  const ranked = [...full.slice(v), ...full.slice(0, v)]
   const cheapest = [...pool].sort((a, b) => a.cost - b.cost || byAddr(a, b))
   const picked: PoolToken[] = []
   let spent = 0

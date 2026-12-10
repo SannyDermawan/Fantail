@@ -72,7 +72,12 @@ export default function Leagues() {
             </>
           )}
           <Text style={[type.micro, { marginTop: 12 }]}>
-            {main.humans ?? 0} {main.humans === 1 ? 'manager' : 'managers'} and {Math.max(0, (main.managers ?? 0) - (main.humans ?? 0))} BOT managers in this season
+            {(() => {
+              const humans = main.humans ?? 0
+              const bots = Math.max(0, (main.managers ?? 0) - humans)
+              const who = humans === 0 ? 'No players yet.' : `${humans} ${humans === 1 ? 'player' : 'players'} so far.`
+              return `${who} ${bots} BOT managers fill the rest of the divisions.`
+            })()}
           </Text>
         </Press>
       ) : (
@@ -111,8 +116,8 @@ export default function Leagues() {
 
 function Tile({ title, body, icon, onPress }: { title: string; body: string; icon: React.ReactNode; onPress: () => void }) {
   return (
-    <Press onPress={onPress} scaleTo={0.97} style={{ flex: 1, borderRadius: 18, backgroundColor: color.surface2, padding: 16, minHeight: 138 }}>
-      {icon}
+    <Press onPress={onPress} scaleTo={0.97} style={{ flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 18, backgroundColor: color.surface2, padding: 16, minHeight: 138 }}>
+      <View style={{ height: 24, justifyContent: "center" }}>{icon}</View>
       <Text style={[type.ticker, { marginTop: 12, fontSize: 18 }]}>{title}</Text>
       <Text style={[type.label, { marginTop: 4 }]}>{body}</Text>
     </Press>
