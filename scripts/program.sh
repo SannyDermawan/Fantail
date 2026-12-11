@@ -16,7 +16,9 @@ cd "$WORK"
 
 build() {
   # SBPF v0 for the LiteSVM tests. Devnet rejects new v0-v2 deployments (SIMD-0500), so deploy builds v3.
-  cargo build-sbf --manifest-path programs/fantail/Cargo.toml --arch "${ARCH:-v0}"
+  # v3 needs platform-tools v1.54 or newer; the default v1.52 has no sbpfv3 target.
+  if [ "${ARCH:-v0}" = v0 ]; then TV=(); else TV=(--tools-version "${TOOLS:-v1.57}"); fi
+  cargo build-sbf --manifest-path programs/fantail/Cargo.toml --arch "${ARCH:-v0}" "${TV[@]}"
   mkdir -p target/idl target/types && anchor idl build -p fantail -o target/idl/fantail.json -t target/types/fantail.ts || echo "(idl build failed)"
 }
 
@@ -30,7 +32,8 @@ case "${1:-test}" in
   test) build && cargo test -p fantail -- --test-threads=4 ;;
   deploy)
     ARCH=v3 build
-    solana program deploy target/deploy/fantail.so \
+    # Solana CLI 3.x cannot parse SBPF v3 files; use a 4.x CLI ($SOLANA, default: the installed 4.1.2 release).
+    "${SOLANA:-$HOME/.local/share/solana/install/releases/4.1.2/solana-release/bin/solana}" program deploy target/deploy/fantail.so \
       --program-id target/deploy/fantail-keypair.json \
       --url "${RPC:-devnet}" \
       --keypair "${WALLET:-$HOME/.config/solana/fantail-authority.json}"
