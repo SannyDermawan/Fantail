@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Relaunch the dev build on the emulator, wait until the blue lobby is drawn, save a screenshot.
+# Relaunch the dev build on the device (ANDROID_SERIAL picks one), wait until the lobby's pitch and buttons are drawn, save a screenshot.
 # Usage: bash scripts/design/shot.sh <out.png>
 A=/c/Users/lolsa/AppData/Local/Android/Sdk/platform-tools/adb
 OUT=${1:-shot.png}
@@ -13,8 +13,8 @@ for i in $(seq 1 40); do
   python -W ignore -c "
 from PIL import Image; import sys
 im=Image.open(sys.argv[1]).convert('RGB').resize((54,120))
-top=im.crop((0,8,54,60)); blue=sum(1 for r,g,b in top.getdata() if b>150 and r<90 and g<140)
-sys.exit(0 if blue>900 else 1)" "$OUT" && break
+low=im.crop((0,70,54,110)); green=sum(1 for r,g,b in low.getdata() if g>r+25 and g>b+10)
+sys.exit(0 if green>250 else 1)" "$OUT" && break
 done
 sleep 4
 $A exec-out screencap -p > "$OUT"

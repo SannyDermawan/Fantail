@@ -3,9 +3,9 @@
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
-import Svg, { Defs, LinearGradient as SvgLinear, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
+import Svg, { Circle, Defs, G, Line, LinearGradient as SvgLinear, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { fmtDuration, useNow } from './countdown'
 import { haptic } from './kit'
 import { font } from './theme'
@@ -16,11 +16,12 @@ export const g = {
   blueDeep: '#1D47C9',
   navy: '#0F2A78',
   ink: '#071437',
-  panel: '#12307F',
-  panelHi: '#1B3E9A',
-  edge: '#4F86F5',
+  panel: '#142B62F0',
+  panelHi: '#1D3A80',
+  edge: '#4C74CC',
   text: '#FFFFFF',
-  text2: '#BCD3FF',
+  text2: '#B4C8F0',
+  bar: '#0B1B4A',
   green: '#35C759',
   greenDeep: '#1C8A3A',
   orange: '#FF8A2B',
@@ -57,23 +58,42 @@ export function GText({ children, size = 18, color = g.text, style, numberOfLine
 }
 
 /** Full-screen stadium-night background: blue gradient, mowing stripes and a soft spotlight behind the hero. */
+/** Soft mid blue with a diamond tile pattern, darker towards the edges, lit behind the stadium. Static. */
 export function GameBackground() {
+  const { width: w, height: h } = useWindowDimensions()
+  const t = 58
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <LinearGradient colors={['#1E5BE0', '#1846B8', '#0F2E86']} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? '#FFFFFF07' : 'transparent' }} />
-        ))}
-      </View>
-      <Svg style={StyleSheet.absoluteFill}>
+      <Svg width={w} height={h}>
         <Defs>
-          <RadialGradient id="spot" cx="50%" cy="44%" rx="60%" ry="34%">
-            <Stop offset="0" stopColor="#8EC5FF" stopOpacity="0.55" />
-            <Stop offset="1" stopColor="#8EC5FF" stopOpacity="0" />
+          <SvgLinear id="base" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#2A63C4" />
+            <Stop offset="0.45" stopColor="#3474D6" />
+            <Stop offset="1" stopColor="#2457B5" />
+          </SvgLinear>
+          <Pattern id="dia" width={t} height={t} patternUnits="userSpaceOnUse">
+            <Path d={`M${t / 2} 0 L${t} ${t / 2} L${t / 2} ${t} L0 ${t / 2} Z`} fill="#FFFFFF" fillOpacity={0.05} stroke="#123E94" strokeOpacity={0.45} strokeWidth={1.5} />
+          </Pattern>
+          <RadialGradient id="lit" cx="50%" cy="40%" rx="70%" ry="38%">
+            <Stop offset="0" stopColor="#9CC8FF" stopOpacity={0.42} />
+            <Stop offset="1" stopColor="#9CC8FF" stopOpacity={0} />
           </RadialGradient>
+          <SvgLinear id="edgeL" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#0A2260" stopOpacity={0.45} />
+            <Stop offset="0.18" stopColor="#0A2260" stopOpacity={0} />
+            <Stop offset="0.82" stopColor="#0A2260" stopOpacity={0} />
+            <Stop offset="1" stopColor="#0A2260" stopOpacity={0.45} />
+          </SvgLinear>
+          <SvgLinear id="foot" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.6" stopColor="#0A2260" stopOpacity={0} />
+            <Stop offset="1" stopColor="#0A2260" stopOpacity={0.5} />
+          </SvgLinear>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#spot)" />
+        <Rect width={w} height={h} fill="url(#base)" />
+        <Rect width={w} height={h} fill="url(#dia)" />
+        <Rect width={w} height={h} fill="url(#lit)" />
+        <Rect width={w} height={h} fill="url(#edgeL)" />
+        <Rect width={w} height={h} fill="url(#foot)" />
       </Svg>
     </View>
   )
@@ -158,7 +178,7 @@ const TONES: Record<Tone, { top: string; mid: string; bottom: string; lip: strin
 }
 
 /** The lobby's call to action: bevelled face over a deep lip, glossy cap, outlined label, optional art and light sweep. */
-export function GameButton({ label, sub, icon, onPress, tone = 'green', height = 84, shine, style }: { label: string; sub?: string; icon?: number; onPress?: () => void; tone?: Tone; height?: number; shine?: boolean; style?: StyleProp<ViewStyle> }) {
+export function GameButton({ label, sub, icon, onPress, tone = 'green', height = 84, shine, face, style }: { label: string; sub?: string; icon?: number; onPress?: () => void; tone?: Tone; height?: number; shine?: boolean; face?: 'pitch'; style?: StyleProp<ViewStyle> }) {
   const t = TONES[tone]
   const lip = 8
   const [w, setW] = useStateW()
@@ -168,6 +188,7 @@ export function GameButton({ label, sub, icon, onPress, tone = 'green', height =
       <Sink onPress={onPress} lip={lip} accessibilityLabel={label}>
         <View style={{ height, borderRadius: 18, borderWidth: 3, borderColor: g.ink, overflow: 'hidden' }}>
           <LinearGradient colors={[t.top, t.mid, t.bottom]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          {face === 'pitch' && w > 0 ? <PitchFace w={w} h={height} /> : null}
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 15, borderWidth: 2, borderColor: t.rim + '99' }]} />
           <LinearGradient pointerEvents="none" colors={['#FFFFFF70', '#FFFFFF10']} style={{ position: 'absolute', left: 6, right: 6, top: 4, height: height * 0.42, borderRadius: 14 }} />
           {shine && w > 0 ? <Shine width={w} height={height} /> : null}
@@ -188,32 +209,97 @@ function useStateW() {
   return useState(0)
 }
 
-/** A ribbon banner with folded tails that names the season under the stadium. */
-export function Ribbon({ title, width }: { title: string; width: number }) {
-  const h = 46
-  const tail = 26
-  const body = width - tail * 1.2
+/** Mowed grass with chalk lines: the Draft button is a pitch, and its art sits on the centre spot. */
+function PitchFace({ w, h }: { w: number; h: number }) {
+  const band = 22
+  const cx = h * 0.62
   return (
-    <View style={{ width, height: h + 8, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={width} height={h + 8} style={StyleSheet.absoluteFill}>
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <SvgLinear id="shade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.28} />
+          <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="1" stopColor="#0B4D1C" stopOpacity={0.35} />
+        </SvgLinear>
+      </Defs>
+      <Rect width={w} height={h} fill="#3CC75C" />
+      {Array.from({ length: Math.ceil(w / band) }, (_, i) => (i % 2 ? <Rect key={i} x={i * band} width={band} height={h} fill="#33B451" /> : null))}
+      <Rect width={w} height={h} fill="url(#shade)" />
+      <G stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={2} fill="none">
+        <Rect x={7} y={7} width={w - 14} height={h - 14} rx={8} />
+        <Line x1={cx} y1={7} x2={cx} y2={h - 7} />
+        <Circle cx={cx} cy={h / 2} r={h * 0.3} />
+        <Path d={`M${w - 7} ${h * 0.26} H${w - 7 - h * 0.34} V${h * 0.74} H${w - 7}`} />
+      </G>
+      <Circle cx={cx} cy={h / 2} r={2.5} fill="#FFFFFF" fillOpacity={0.8} />
+    </Svg>
+  )
+}
+
+/** The season's name on a supporter's scarf: knitted stripes at the ends, tassels past them. */
+export function Scarf({ title, width }: { title: string; width: number }) {
+  const h = 44
+  const fringe = 14
+  const x0 = fringe
+  const x1 = width - fringe
+  const stripes = (from: number, dir: 1 | -1) =>
+    [0, 1, 2, 3].map((k) => (
+      <Rect key={`${from}-${k}`} x={dir === 1 ? from + k * 8 : from - (k + 1) * 8} y={4} width={8} height={h - 8} fill={k % 2 ? '#FFFFFF' : '#FFC83D'} />
+    ))
+  return (
+    <View style={{ width, height: h + 4, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={width} height={h + 4} style={StyleSheet.absoluteFill}>
         <Defs>
-          <SvgLinear id="rb" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#3F7BFF" />
-            <Stop offset="1" stopColor="#1C46C2" />
+          <SvgLinear id="sc" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#3D7BFF" />
+            <Stop offset="1" stopColor="#1B45C4" />
           </SvgLinear>
         </Defs>
-        {/* tails, behind */}
-        <Path d={`M2 14 L${tail + 6} 14 L${tail + 6} ${h + 6} L2 ${h + 6} L12 ${10 + h / 2} Z`} fill="#122F86" stroke={g.ink} strokeWidth={2.5} strokeLinejoin="round" />
-        <Path d={`M${width - 2} 14 L${width - tail - 6} 14 L${width - tail - 6} ${h + 6} L${width - 2} ${h + 6} L${width - 12} ${10 + h / 2} Z`} fill="#122F86" stroke={g.ink} strokeWidth={2.5} strokeLinejoin="round" />
-        {/* body */}
-        <Rect x={(width - body) / 2} y={2} width={body} height={h} rx={9} fill="url(#rb)" stroke={g.ink} strokeWidth={3} />
-        <Rect x={(width - body) / 2 + 5} y={6} width={body - 10} height={h * 0.38} rx={6} fill="#FFFFFF" opacity={0.22} />
-        <Rect x={(width - body) / 2 + 3} y={5} width={body - 6} height={h - 6} rx={7} fill="none" stroke="#A9CCFF" strokeWidth={1.5} opacity={0.7} />
+        {Array.from({ length: 7 }, (_, i) => {
+          const y = 7 + i * ((h - 10) / 6)
+          return (
+            <G key={i}>
+              <Line x1={2 + (i % 2) * 2} y1={y} x2={x0 + 2} y2={y} stroke="#FFC83D" strokeWidth={3} strokeLinecap="round" />
+              <Line x1={width - 2 - (i % 2) * 2} y1={y} x2={x1 - 2} y2={y} stroke="#FFC83D" strokeWidth={3} strokeLinecap="round" />
+            </G>
+          )
+        })}
+        <Rect x={x0} y={2} width={x1 - x0} height={h} rx={6} fill="url(#sc)" stroke={g.ink} strokeWidth={3} />
+        {stripes(x0 + 6, 1)}
+        {stripes(x1 - 6, -1)}
+        {Array.from({ length: 5 }, (_, i) => (
+          <Line key={i} x1={x0 + 40} y1={8 + i * 8} x2={x1 - 40} y2={8 + i * 8} stroke="#FFFFFF" strokeOpacity={0.07} strokeWidth={2} />
+        ))}
+        <Rect x={x0} y={2} width={x1 - x0} height={h} rx={6} fill="none" stroke={g.ink} strokeWidth={3} />
       </Svg>
-      <View style={{ marginTop: -6 }}>
-        <StrokeText size={21} width={2}>{title}</StrokeText>
-      </View>
+      <StrokeText size={20} width={2}>{title}</StrokeText>
     </View>
+  )
+}
+
+const CARD_TONES = {
+  blue: ['#6FA6F5', '#3A72D6', '#1B4296'],
+  gold: ['#FFE07A', '#EFAE24', '#A66A0B'],
+} as const
+export type CardTone = keyof typeof CARD_TONES
+
+/** A collector card for a game mode: its own colour, the art breaking out over the top edge. */
+export function ModeCard({ label, icon, tone, onPress }: { label: string; icon: number; tone: CardTone; onPress: () => void }) {
+  const [top, mid, deep] = CARD_TONES[tone]
+  return (
+    <Sink onPress={onPress} lip={3} style={{ flex: 1, paddingTop: 20 }} accessibilityLabel={label}>
+      <View style={{ height: 92, borderRadius: 14, backgroundColor: deep, borderWidth: 2.5, borderColor: g.ink, paddingBottom: 4 }}>
+        <View style={{ flex: 1, borderRadius: 11, overflow: 'hidden', justifyContent: 'flex-end' }}>
+          <LinearGradient colors={[top, mid]} style={StyleSheet.absoluteFill} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 11, borderWidth: 2, borderColor: '#FFFFFF59' }]} />
+          <View pointerEvents="none" style={{ position: 'absolute', top: -20, left: '58%', width: 14, height: 140, backgroundColor: '#FFFFFF2E', transform: [{ rotate: '24deg' }] }} />
+          <View style={{ backgroundColor: '#00000038', paddingVertical: 3, alignItems: 'center' }}>
+            <StrokeText size={15} width={1.6}>{label}</StrokeText>
+          </View>
+        </View>
+      </View>
+      <Image source={icon} style={{ position: 'absolute', top: 0, alignSelf: 'center', width: 64, height: 64 }} contentFit="contain" />
+    </Sink>
   )
 }
 
@@ -241,8 +327,8 @@ export function Pill({ icon, value, color = g.text, onPress, badge }: { icon: nu
   return (
     <Sink onPress={onPress} lip={2} style={{ flex: 1 }}>
       <View style={{ height: 34, justifyContent: 'center' }}>
-        <View style={{ marginLeft: 16, height: 28, borderRadius: 9, backgroundColor: '#0A1D57DD', borderWidth: 2, borderColor: g.ink, justifyContent: 'center', paddingLeft: 24, paddingRight: 8 }}>
-          <GText size={17} color={color} numberOfLines={1}>{value}</GText>
+        <View style={{ marginLeft: 16, height: 28, borderRadius: 9, backgroundColor: '#070F2EE6', borderWidth: 2, borderColor: g.ink, justifyContent: 'center', paddingLeft: 24, paddingRight: 6 }}>
+          <GText size={value.length > 6 ? 15 : 17} color={color} numberOfLines={1}>{value}</GText>
         </View>
         <Image source={icon} style={{ position: 'absolute', left: 0, width: 38, height: 38 }} contentFit="contain" />
         {badge ? (

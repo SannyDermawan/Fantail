@@ -31,7 +31,7 @@ function StatusScrim() {
   const { top } = useSafeAreaInsets()
   // The game lobby is blue up to the top edge.
   const lobby = usePathname() === '/'
-  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: lobby ? '#1E5BE0' : color.bg }} />
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: lobby ? '#0B1B4A' : color.bg }} />
 }
 
 export default function Layout() {

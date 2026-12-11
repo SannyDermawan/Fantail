@@ -19,7 +19,7 @@ const TABS: Record<string, { label: string; icon: number }> = {
 }
 
 // The app still opens on the lobby.
-export const unstable_settings = { initialRouteName: 'index' }
+export const unstable_settings = { anchor: 'index' }
 
 // Game-style tab bar: illustrated icons; the active tab grows, rises out of the bar and shows its name.
 function Tab({ label, icon, active, onPress }: { label: string; icon: number; active: boolean; onPress: () => void }) {
@@ -57,6 +57,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.bg }, animation: 'fade' }}
       tabBar={(p) => {
         const { state } = p as any
