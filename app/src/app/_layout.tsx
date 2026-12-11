@@ -8,7 +8,7 @@ import {
 } from '@expo-google-fonts/barlow-condensed'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFonts } from 'expo-font'
-import { Stack } from 'expo-router'
+import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
@@ -29,7 +29,9 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 // A solid strip behind the status bar, so scrolled content never runs under the clock and icons.
 function StatusScrim() {
   const { top } = useSafeAreaInsets()
-  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: color.bg }} />
+  // The game lobby is blue up to the top edge.
+  const lobby = usePathname() === '/'
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: lobby ? '#1E5BE0' : color.bg }} />
 }
 
 export default function Layout() {

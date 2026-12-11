@@ -1,17 +1,52 @@
-import { Tabs } from 'expo-router'
-import { router } from 'expo-router'
-import { Text, View } from 'react-native'
+import { Image } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Tabs, router } from 'expo-router'
+import { useEffect } from 'react'
+import { Pressable, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { IconPitch, IconPlay, IconTable, IconTrophy, IconUser } from '../../ui/icons'
-import { Press } from '../../ui/kit'
-import { color, font } from '../../ui/theme'
+import { GText, art, g } from '../../ui/game'
+import { haptic } from '../../ui/kit'
+import { color } from '../../ui/theme'
 
-const TABS: Record<string, { label: string; icon: (c: string) => React.ReactNode }> = {
-  index: { label: 'Leagues', icon: (c) => <IconTrophy size={22} c={c} /> },
-  team: { label: 'My team', icon: (c) => <IconPitch size={22} c={c} /> },
-  table: { label: 'Table', icon: (c) => <IconTable size={22} c={c} /> },
-  replay: { label: 'Replay', icon: (c) => <IconPlay size={20} c={c} w={1.6} /> },
-  me: { label: 'Me', icon: (c) => <IconUser size={22} c={c} /> },
+const TABS: Record<string, { label: string; icon: number }> = {
+  index: { label: 'Leagues', icon: art.swords },
+  team: { label: 'My team', icon: art.jersey },
+  table: { label: 'Table', icon: art.scroll },
+  replay: { label: 'Replay', icon: art.reel },
+  me: { label: 'Me', icon: art.helmet },
+}
+
+// Game-style tab bar: illustrated icons; the active tab grows, rises out of the bar and shows its name.
+function Tab({ label, icon, active, onPress }: { label: string; icon: number; active: boolean; onPress: () => void }) {
+  const k = useSharedValue(active ? 1 : 0)
+  useEffect(() => {
+    k.value = withSpring(active ? 1 : 0, { damping: 14, stiffness: 220 })
+  }, [active, k])
+  const box = useAnimatedStyle(() => ({ flexGrow: 1 + k.value * 0.6 }))
+  const img = useAnimatedStyle(() => ({ transform: [{ translateY: -k.value * 12 }, { scale: 0.86 + k.value * 0.34 }], opacity: 0.8 + k.value * 0.2 }))
+  return (
+    <Animated.View style={[{ flexBasis: 0 }, box]}>
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: active }}
+        onPress={() => {
+          haptic.select()
+          onPress()
+        }}
+        style={{ height: 64, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 4 }}
+      >
+        {active ? (
+          <LinearGradient colors={['#5C9BFF', '#2F6BFF']} style={{ position: 'absolute', left: 2, right: 2, top: 0, bottom: 0, borderRadius: 12, borderWidth: 2, borderColor: g.ink }} />
+        ) : null}
+        <Animated.View style={[{ position: 'absolute', top: 8 }, img]}>
+          <Image source={icon} style={{ width: 42, height: 42 }} contentFit="contain" />
+        </Animated.View>
+        {active ? <GText size={14}>{label}</GText> : null}
+      </Pressable>
+    </Animated.View>
+  )
 }
 
 export default function TabsLayout() {
@@ -19,27 +54,25 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.bg }, animation: 'fade' }}
-      tabBar={(p) => { const { state } = p as any; return (
-        <View style={{ flexDirection: 'row', backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: '#FFFFFF0F', paddingBottom: insets.bottom, paddingTop: 6 }}>
-          {state.routes.map((r: any, i: number) => {
-            const active = state.index === i
-            const t = TABS[r.name]
-            if (!t) return null
-            const c = active ? color.gold : color.text3
-            return (
-              <Press key={r.key} style={{ flex: 1, alignItems: 'center', height: 52, justifyContent: 'center', gap: 3 }} onPress={() => router.navigate((r.name === "index" ? "/" : `/${r.name}`) as any)} accessibilityLabel={t.label}>
-                <View style={{ height: 24, justifyContent: "center" }}>{t.icon(c)}</View>
-                <Text style={{ fontFamily: font.bodyMedium, fontSize: 11, color: active ? color.text : color.text3 }}>{t.label}</Text>
-              </Press>
-            )
-          })}
-        </View>
-      )}}
+      tabBar={(p) => {
+        const { state } = p as any
+        return (
+          <LinearGradient colors={['#173A9A', '#0D2466']} style={{ paddingBottom: insets.bottom + 4, paddingTop: 6, paddingHorizontal: 4, borderTopWidth: 2, borderTopColor: g.ink }}>
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 1.5, backgroundColor: '#FFFFFF30' }} />
+            <View style={{ flexDirection: 'row', gap: 2 }}>
+              {state.routes.map((r: any, i: number) => {
+                const t = TABS[r.name]
+                if (!t) return null
+                return <Tab key={r.key} label={t.label} icon={t.icon} active={state.index === i} onPress={() => router.navigate((r.name === 'index' ? '/' : `/${r.name}`) as any)} />
+              })}
+            </View>
+          </LinearGradient>
+        )
+      }}
     >
       {Object.keys(TABS).map((name) => (
         <Tabs.Screen key={name} name={name} />
       ))}
     </Tabs>
-
   )
 }

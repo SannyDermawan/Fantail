@@ -1,135 +1,163 @@
-// Leagues: your division season, the sponsored cup, replay and duels.
-import { router } from 'expo-router'
-import { RefreshControl, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+// Home: the game lobby. Top resource bar, manager banner, season goal and cup cards,
+// the floating stadium, Draft and Duel buttons, and a row of mode slots.
 import { useQueryClient } from '@tanstack/react-query'
+import { Image } from 'expo-image'
+import { router } from 'expo-router'
+import { RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMainSeason, useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
-import { Countdown } from '../../ui/countdown'
-import { IconChevron, IconDuel, IconInfo, IconPlay, IconTrophy } from '../../ui/icons'
-import { AnimatedNumber, Attribution, Button, Chip, Press, Skeleton } from '../../ui/kit'
-import { color, font, radius, type } from '../../ui/theme'
+import { fmtDuration, useNow } from '../../ui/countdown'
+import { ChunkyButton, FloatingArt, GBar, GText, GameBackground, Panel, Pill, Sink, art, g } from '../../ui/game'
+import { font } from '../../ui/theme'
 
-export default function Leagues() {
+const TIER = ['', 'Premier', 'Championship', 'League One']
+const TIER_SHORT = ['', 'Premier', 'Champ', 'League 1']
+
+export default function Home() {
   const insets = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
   const qc = useQueryClient()
   const { main, seasons, isLoading, error, refetch, isRefetching } = useMainSeason()
   const me = useMe()
   const wallet = useWallet()
-  const now = Date.now() / 1000
+  const now = useNow(1000)
+
   const myMain = me.data?.entries.find((e) => e.season === main?.id)
-  const cups = seasons.filter((s) => s.kind === 'sponsored')
-  const tierName = me.data?.manager ? ['', 'Premier', 'Championship', 'League One'][me.data.manager.tier] : 'League One'
+  const tier = me.data?.manager?.tier ?? 3
+  const cup = seasons.filter((s) => s.kind === 'sponsored').sort((a, b) => b.lockTs - a.lockTs)[0]
+  const locked = main ? main.lockTs <= now : false
+  const clock = !main ? '–' : !locked ? fmtDuration(main.lockTs - now) : main.endTs > now ? fmtDuration(main.endTs - now) : 'Done'
+  const score = myMain ? `${myMain.team > 0 ? '+' : ''}${myMain.team.toFixed(1)}` : '0.0'
+  const name = wallet.address ? `${wallet.address.slice(0, 4)}…${wallet.address.slice(-4)}` : 'Guest manager'
+  const of = myMain?.of ?? 20
+  const goal = myMain?.rank ? (of - myMain.rank + 1) / of : 0
+  // The lobby fits one screen: the stadium takes whatever height the panels leave.
+  const heroSize = Math.max(200, Math.min(width - 20, 400, height - insets.top - insets.bottom - 500))
+
+  const draft = () => {
+    if (!main) return
+    if (myMain) router.push('/team')
+    else if (!locked) router.push(`/draft/${main.id}`)
+    else router.push('/table')
+  }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: color.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32, paddingHorizontal: 16, gap: 16 }}
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); qc.invalidateQueries({ queryKey: ["me"] }) }} tintColor={color.gold} colors={[color.gold]} progressBackgroundColor={color.surface2} />}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: font.display, fontSize: 34, color: color.text, letterSpacing: -0.5 }}>Fantail</Text>
-        <Press
-          onPress={() => (wallet.address ? router.push('/me') : wallet.ensureConnected().catch(() => {}))}
-          style={{ height: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: color.surface2, justifyContent: 'center', borderWidth: 1, borderColor: '#FFFFFF14' }}
-        >
-          <Text style={{ fontFamily: font.bodySemi, fontSize: 13, color: wallet.address ? color.text : color.gold }}>
-            {wallet.address ? `${wallet.address.slice(0, 4)}…${wallet.address.slice(-4)}` : 'Connect wallet'}
-          </Text>
-        </Press>
-      </View>
+    <View style={{ flex: 1 }}>
+      <GameBackground />
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: 10, paddingHorizontal: 10, gap: 8 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { refetch(); qc.invalidateQueries({ queryKey: ['me'] }) }} tintColor="#fff" colors={[g.blue]} />}
+      >
+        {/* Resource bar */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pill icon={art.badge} value={TIER_SHORT[tier]} onPress={() => router.push('/table')} />
+          <Pill icon={art.trophy} value={score} color={myMain ? (myMain.team >= 0 ? '#7CFFA4' : '#FF9AA5') : g.text} onPress={() => router.push(myMain ? '/team' : '/rules')} />
+          <Pill icon={art.stopwatch} value={clock} onPress={() => router.push('/table')} />
+        </View>
 
-      {isLoading ? (
-        <Skeleton w="100%" h={196} r={20} />
-      ) : error ? (
-        <ErrorCard message="Couldn't reach the Fantail server. Pull down to try again." />
-      ) : main ? (
-        <Press onPress={() => router.push(myMain ? '/team' : `/draft/${main.id}`)} scaleTo={0.98} style={{ borderRadius: 20, backgroundColor: color.surface1, padding: 20, borderWidth: 1, borderColor: '#FFFFFF10' }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={type.label}>{tierName} · {main.categoryLabel}</Text>
-            {main.lockTs > now ? <Countdown to={main.lockTs} /> : <Countdown to={main.endTs} prefix="Ends in" done="Final whistle" />}
-          </View>
-          <Text style={[type.title, { marginTop: 6 }]}>{main.name}</Text>
-          {myMain ? (
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 14 }}>
-              <View>
-                <AnimatedNumber value={myMain.team} signed style={{ fontFamily: font.display, fontSize: 52, lineHeight: 56, color: color.text }} />
-                <Text style={type.label}>Team score</Text>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={{ fontFamily: font.display, fontSize: 32, color: myMain.zone === 'promotion' ? color.up : myMain.zone === 'relegation' ? color.down : color.text }}>
-                  {myMain.rank ? `#${myMain.rank}` : '–'}
-                </Text>
-                <Text style={type.label}>of {myMain.of}</Text>
-              </View>
+        {/* Manager banner */}
+        <Sink onPress={() => (wallet.address ? router.push('/me') : wallet.ensureConnected().catch(() => {}))} lip={2}>
+          <Panel style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingLeft: 6, paddingRight: 10, gap: 10 }}>
+            <View style={{ width: 46, height: 46, borderRadius: 10, backgroundColor: g.navy, borderWidth: 2, borderColor: g.ink, alignItems: 'center', justifyContent: 'center' }}>
+              <Image source={art.helmet} style={{ width: 40, height: 40 }} contentFit="contain" />
             </View>
-          ) : (
-            <>
-              <Text style={[type.body, { color: color.text2, marginTop: 8 }]}>
-                Pick five {main.categoryLabel} tokens within 100 credits and choose a captain who scores double. Top 3 of 20 go up a division, bottom 3 go down.
+            <View style={{ flex: 1 }}>
+              <GText size={19} numberOfLines={1}>{name}</GText>
+              <Text style={{ fontFamily: font.bodySemi, fontSize: 12, color: g.text2 }} numberOfLines={1}>
+                {wallet.address ? `${TIER[tier]} · ${main?.categoryLabel ?? 'Solana Meme'}` : 'Tap to connect a wallet'}
               </Text>
-              <Button label={main.lockTs > now ? 'Draft your squad' : 'View the table'} style={{ marginTop: 16 }} onPress={() => router.push(main.lockTs > now ? `/draft/${main.id}` : '/table')} />
-            </>
-          )}
-          <Text style={[type.micro, { marginTop: 12 }]}>
-            {(() => {
-              const humans = main.humans ?? 0
-              const bots = Math.max(0, (main.managers ?? 0) - humans)
-              const who = humans === 0 ? 'No players yet.' : `${humans} ${humans === 1 ? 'player' : 'players'} so far.`
-              return `${who} ${bots} BOT managers fill the rest of the divisions.`
-            })()}
-          </Text>
-        </Press>
-      ) : (
-        <ErrorCard message="No season is open right now. A new week opens every Monday." />
-      )}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: g.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, gap: 4 }}>
+              <Image source={art.trophy} style={{ width: 22, height: 22 }} contentFit="contain" />
+              <GText size={17}>{myMain?.rank ? `#${myMain.rank}` : '–'}</GText>
+            </View>
+          </Panel>
+        </Sink>
 
-      {cups.map((cup) => (
-        <Press key={cup.id} onPress={() => router.push('/prizes')} scaleTo={0.98} style={{ borderRadius: 20, backgroundColor: '#14110A', padding: 18, borderWidth: 1, borderColor: '#FFC53D40', flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.goldTint, alignItems: 'center', justifyContent: 'center' }}>
-            <IconTrophy size={26} />
+        {/* Season goal and cup */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Sink onPress={draft} lip={2} style={{ flex: 1 }}>
+            <Panel tone="bright" style={{ padding: 8, height: 74, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              <Image source={art.scroll} style={{ width: 44, height: 44 }} contentFit="contain" />
+              <View style={{ flex: 1, gap: 4 }}>
+                <GText size={15}>Season goal</GText>
+                <GBar value={goal} />
+                <Text style={{ fontFamily: font.bodySemi, fontSize: 11, color: g.text2 }} numberOfLines={1}>
+                  {myMain?.rank ? `#${myMain.rank} of ${of} · top 3 go up` : 'Draft 5 tokens'}
+                </Text>
+              </View>
+            </Panel>
+          </Sink>
+          <Sink onPress={() => router.push('/prizes')} lip={2} style={{ flex: 1 }}>
+            <Panel style={{ padding: 8, height: 74, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <GText size={15} numberOfLines={1}>{cup?.name ?? 'Prize league'}</GText>
+                <Text style={{ fontFamily: font.bodySemi, fontSize: 11, color: g.text2 }} numberOfLines={1}>
+                  {cup ? (cup.lockTs > now ? 'Locks in' : cup.endTs > now ? 'Ends in' : 'Finished') : 'Seeker owners only'}
+                </Text>
+                <GText size={17} color="#9FE2FF">{cup ? (cup.lockTs > now ? fmtDuration(cup.lockTs - now) : cup.endTs > now ? fmtDuration(cup.endTs - now) : 'Done') : 'Soon'}</GText>
+              </View>
+              <Image source={art.trophy} style={{ width: 48, height: 48 }} contentFit="contain" />
+            </Panel>
+          </Sink>
+        </View>
+
+        {/* The stadium */}
+        <View style={{ alignItems: 'center', marginTop: -4 }}>
+          <Sink onPress={() => router.push('/table')} lip={3}>
+            <FloatingArt source={art.hero} size={heroSize} />
+          </Sink>
+          <View style={{ marginTop: -10, backgroundColor: '#071437CC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1.5, borderColor: g.edge }}>
+            <GText size={16}>
+              {isLoading ? 'Loading…' : error ? 'Server offline, pull to retry' : main ? `${main.name}${locked ? '' : ` · locks in ${clock}`}` : 'Next season opens soon'}
+            </GText>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={type.ticker}>{cup.name}</Text>
-            <Text style={[type.label, { marginTop: 2 }]}>
-              {cup.sponsor?.prizeLabel || 'Sponsor prize'} in escrow{cup.sgtOnly ? ' · Seeker owners' : ''}
-            </Text>
-          </View>
-          <IconChevron />
-        </Press>
-      ))}
+        </View>
 
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Tile title="Replay a real week" body="Draft, then watch 7 days play out in 60 seconds." icon={<IconPlay size={20} c={color.gold} w={1.6} />} onPress={() => router.push('/replay')} />
-        <Tile title="Duel a friend" body="Share a QR code. Same league, head to head." icon={<IconDuel size={22} c={color.gold} />} onPress={() => router.push('/duels')} />
-      </View>
+        {/* Main actions */}
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 2 }}>
+          <ChunkyButton label={myMain ? 'My team' : locked ? 'Table' : 'Draft'} onPress={draft} tone="green" style={{ flex: 1 }} />
+          <ChunkyButton label="Duel" onPress={() => router.push('/duels')} tone="blue" style={{ flex: 1 }} />
+        </View>
 
-      <Press onPress={() => router.push('/rules')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-        <IconInfo />
-        <Text style={[type.body, { color: color.text2, flex: 1 }]}>How scoring works and why it can't be gamed</Text>
-        <IconChevron />
-      </Press>
-      <Attribution />
-    </ScrollView>
+        {/* Mode slots */}
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <Slot top="Real week" icon={art.camera} label="Replay" onPress={() => router.push('/replay')} highlight />
+          <Slot top={cup?.sgtOnly ? 'Seeker only' : 'Sponsored'} icon={art.robot} label={cup?.name ?? 'Cup'} onPress={() => router.push('/prizes')} />
+          <Slot top="Scan a code" icon={art.boots} label="Duels" onPress={() => router.push('/duels')} />
+          <Slot top="How to" icon={art.book} label="Rules" onPress={() => router.push('/rules')} />
+        </View>
+
+        <Text style={{ fontFamily: font.bodyMedium, fontSize: 11, color: g.text2, textAlign: 'center' }}>
+          {main
+            ? `${main.humans ?? 0} ${(main.humans ?? 0) === 1 ? 'player' : 'players'} and ${Math.max(0, (main.managers ?? 0) - (main.humans ?? 0))} BOT managers this season. Data by CoinGecko and GeckoTerminal.`
+            : 'Data by CoinGecko and GeckoTerminal.'}
+        </Text>
+      </ScrollView>
+    </View>
   )
 }
 
-function Tile({ title, body, icon, onPress }: { title: string; body: string; icon: React.ReactNode; onPress: () => void }) {
+function Slot({ top, icon, label, onPress, highlight }: { top: string; icon: number; label: string; onPress: () => void; highlight?: boolean }) {
   return (
-    <Press onPress={onPress} scaleTo={0.97} style={{ flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 18, backgroundColor: color.surface2, padding: 16, minHeight: 138 }}>
-      <View style={{ height: 24, justifyContent: "center" }}>{icon}</View>
-      <Text style={[type.ticker, { marginTop: 12, fontSize: 18 }]}>{title}</Text>
-      <Text style={[type.label, { marginTop: 4 }]}>{body}</Text>
-    </Press>
+    <Sink onPress={onPress} lip={3} style={{ flex: 1 }}>
+      <Panel tone={highlight ? 'bright' : 'navy'} style={{ height: 104, alignItems: 'center', paddingBottom: 5, justifyContent: 'space-between' }}>
+        <View style={{ alignSelf: 'stretch', backgroundColor: highlight ? '#2F6BFF' : '#0A1D57', paddingVertical: 2, alignItems: 'center', borderBottomWidth: 1.5, borderBottomColor: g.ink }}>
+          <Text style={{ fontFamily: font.bodySemi, fontSize: 10.5, color: '#E4EEFF' }} numberOfLines={1}>{top}</Text>
+        </View>
+        <Image source={icon} style={{ width: 50, height: 50 }} contentFit="contain" />
+        <GText size={15} numberOfLines={1}>{label}</GText>
+      </Panel>
+    </Sink>
   )
 }
 
 export function ErrorCard({ message }: { message: string }) {
   return (
-    <View style={{ borderRadius: 20, backgroundColor: color.surface1, padding: 20, borderWidth: 1, borderColor: '#FFFFFF10' }}>
-      <Text style={[type.body, { color: color.text2 }]}>{message}</Text>
-    </View>
+    <Panel style={{ padding: 16 }}>
+      <Text style={{ fontFamily: font.body, fontSize: 15, color: g.text2 }}>{message}</Text>
+    </Panel>
   )
 }
-
-export { Chip }
