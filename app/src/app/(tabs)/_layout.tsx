@@ -9,13 +9,17 @@ import { GText, art, g } from '../../ui/game'
 import { haptic } from '../../ui/kit'
 import { color } from '../../ui/theme'
 
+// Order is the bar's order: the lobby (Leagues) sits in the middle, like a game's battle tab.
 const TABS: Record<string, { label: string; icon: number }> = {
-  index: { label: 'Leagues', icon: art.swords },
   team: { label: 'My team', icon: art.jersey },
   table: { label: 'Table', icon: art.scroll },
+  index: { label: 'Leagues', icon: art.swords },
   replay: { label: 'Replay', icon: art.reel },
   me: { label: 'Me', icon: art.helmet },
 }
+
+// The app still opens on the lobby.
+export const unstable_settings = { initialRouteName: 'index' }
 
 // Game-style tab bar: illustrated icons; the active tab grows, rises out of the bar and shows its name.
 function Tab({ label, icon, active, onPress }: { label: string; icon: number; active: boolean; onPress: () => void }) {
