@@ -20,14 +20,14 @@ No entry fee in any league. All on-chain actions run on Solana devnet. Prizes in
 ## Lock
 
 - The squad must be locked before the season starts. The app sends `commit_squad` with a SHA-256 hash of `{season, manager, tokens sorted, captain, salt}`. Commits after lock are rejected by the program.
-- One transfer: from 2 days after lock until the end, a manager may swap one token, once.
+- The program also supports one transfer per season, from 2 days after lock. The app does not offer it yet.
 
 ## Scoring
 
 - Prices are the **mean of hourly closes over the last 6 hours** from the token's main pool (CoinGecko on-chain OHLCV). The lock price uses the 6 hours before lock.
 - Token score = percent change from lock price, clamped to **-100 to +300**.
 - Team score = (2 x captain + the other four) / 6, rounded to 2 decimals.
-- **Rug**: if liquidity falls under $10,000, or price falls more than 80% from lock, or the 6-hour price is 10% or less of lock, the token is marked rugged and scores -100 for the rest of the season.
+- **Rug**: if liquidity falls under $10,000 or by more than 80% since lock, or the 6-hour price is 10% or less of the lock price, the token is marked rugged and scores -100 for the rest of the season.
 - Ties go to the squad that was locked earlier.
 
 ## Divisions

@@ -74,3 +74,14 @@ export async function list<T>(prefix: string): Promise<T[]> {
   const r = await getDb().execute({ sql: 'SELECT v FROM docs WHERE k >= ? AND k < ? ORDER BY k', args: [prefix, prefix + '￿'] })
   return r.rows.map((row) => JSON.parse(String(row.v)) as T)
 }
+
+/** Takes a named lease for `seconds`. Atomic: of several servers asking at once, exactly one gets true. */
+export async function claim(k: string, seconds: number): Promise<boolean> {
+  await init()
+  const now = Date.now()
+  const r = await getDb().execute({
+    sql: "INSERT INTO docs (k, v, updated) VALUES (?, 'null', ?) ON CONFLICT(k) DO UPDATE SET updated = excluded.updated WHERE docs.updated <= ?",
+    args: [k, now, now - seconds * 1000],
+  })
+  return r.rowsAffected === 1
+}

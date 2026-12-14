@@ -7,7 +7,7 @@ import { Linking, RefreshControl, ScrollView, Text, View, useWindowDimensions } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 import { api, type LiveToken } from '../../lib/api'
-import { useMainSeason, useMe } from '../../lib/hooks'
+import { runningEntry, useMainSeason, useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
 import { Celebration } from '../../ui/celebration'
 import { Countdown } from '../../ui/countdown'
@@ -22,7 +22,7 @@ export default function Team() {
   const { main } = useMainSeason()
   const entries = me.data?.entries ?? []
   const [pick, setPick] = useState<string | null>(null)
-  const seasonId = pick ?? entries.find((e) => e.season === main?.id)?.season ?? entries[0]?.season
+  const seasonId = pick ?? runningEntry(entries)?.season ?? entries.find((e) => e.season === main?.id)?.season ?? entries[0]?.season
   const q = useQuery({
     queryKey: ['live', seasonId, address],
     queryFn: () => api.live(seasonId!, address!),

@@ -6,7 +6,7 @@ import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useMainSeason, useMe } from '../../lib/hooks'
+import { runningEntry, useMainSeason, useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
 import { useNow } from '../../ui/countdown'
 import { FloatingArt, GBar, GText, GameButton, ModeCard, Panel, Pill, Scarf, Sink, TimerChip, art, g } from '../../ui/game'
@@ -25,13 +25,15 @@ export default function Home() {
   const now = useNow(30_000) // the timer chip ticks on its own
 
   const myMain = me.data?.entries.find((e) => e.season === main?.id)
+  // Score and rank come from the squad that is playing now, even while the next draft is open.
+  const playing = runningEntry(me.data?.entries) ?? myMain
   const tier = me.data?.manager?.tier ?? 3
   const cup = seasons.filter((s) => s.kind === 'sponsored').sort((a, b) => b.lockTs - a.lockTs)[0]
   const locked = main ? main.lockTs <= now : false
-  const score = myMain ? `${myMain.team > 0 ? '+' : ''}${myMain.team.toFixed(1)}` : '0.0'
+  const score = playing ? `${playing.team > 0 ? '+' : ''}${playing.team.toFixed(1)}` : '0.0'
   const name = wallet.address ? `${wallet.address.slice(0, 4)}…${wallet.address.slice(-4)}` : 'Guest manager'
-  const of = myMain?.of ?? 20
-  const goal = myMain?.rank ? (of - myMain.rank + 1) / of : 0
+  const of = playing?.of ?? 20
+  const goal = playing?.rank ? (of - playing.rank + 1) / of : 0
   // The lobby fits one screen: the stadium takes the height the rest leaves.
   const heroSize = Math.max(200, Math.min(width - 30, 380, height - insets.top - insets.bottom - 515))
   const ribbonW = Math.min(width - 60, 330)
@@ -54,7 +56,7 @@ export default function Home() {
         {/* Resource bar on a dark slab that runs under the status bar */}
         <View style={{ flexDirection: 'row', gap: 8, backgroundColor: g.bar, marginHorizontal: -12, marginTop: -6, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 8, borderBottomWidth: 2, borderBottomColor: g.ink }}>
           <Pill icon={art.badge} value={TIER_SHORT[tier]} onPress={() => router.push('/table')} />
-          <Pill icon={art.trophy} value={score} color={myMain ? (myMain.team >= 0 ? '#7CFFA4' : '#FF9AA5') : g.text} onPress={() => router.push(myMain ? '/team' : '/rules')} />
+          <Pill icon={art.trophy} value={score} color={playing ? (playing.team >= 0 ? '#7CFFA4' : '#FF9AA5') : g.text} onPress={() => router.push(playing ? '/team' : '/rules')} />
           <Pill icon={art.robot} value={cup ? cup.name : 'Cup'} onPress={() => router.push('/prizes')} />
         </View>
 
@@ -71,7 +73,7 @@ export default function Home() {
               </View>
               <GBar value={goal} />
               <Text style={{ fontFamily: font.bodySemi, fontSize: 11.5, color: g.text2 }} numberOfLines={1}>
-                {!wallet.address ? 'Tap to connect a wallet' : myMain?.rank ? `Rank ${myMain.rank} of ${of}. Top 3 move up a division.` : 'Season goal: draft 5 tokens, finish top 3'}
+                {!wallet.address ? 'Tap to connect a wallet' : playing?.rank ? `Rank ${playing.rank} of ${of}. Top 3 move up a division.` : 'Season goal: draft 5 tokens, finish top 3'}
               </Text>
             </View>
           </Panel>

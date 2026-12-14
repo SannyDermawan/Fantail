@@ -6,3 +6,18 @@ node_modules/
 scripts/brand/node_modules/
 app/.claude/
 app/.agents/
+
+# Local only: story, video script, internal notes, QA shots and design tooling
+docs/*
+!docs/RULES.md
+!docs/screenshots/
+scripts/design/
+app/skills-lock.json
+
+# Source art; the app ships the cut-out versions in app/assets/game/out
+app/assets/game/*.png
+
+# Builds
+.vercel/
+*.apk
+*.aab

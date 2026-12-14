@@ -123,7 +123,7 @@ export default function Draft() {
           <Button
             label={cta}
             disabled={locked || !ready}
-            icon={ready && !locked ? <IconLock size={18} c={color.onGold} /> : undefined}
+            icon={ready && !locked ? <IconLock size={18} c="#FFFFFF" /> : undefined}
             onPress={() => (wallet.address ? setConfirm(true) : wallet.ensureConnected().then(() => setConfirm(true)).catch((e) => setErr(e.message)))}
           />
           {err && !confirm ? <Text style={{ fontFamily: font.bodyMedium, fontSize: 13, color: color.down, marginTop: 8, textAlign: 'center' }}>{err}</Text> : null}
@@ -148,7 +148,7 @@ export default function Draft() {
             })}
           </View>
           <Text style={[type.body, { color: color.text2 }]}>
-            Your wallet will sign one transaction on Solana devnet that stores a fingerprint of this squad. Rivals can't see your picks until the season ends. It costs about 0.002 devnet SOL. No real money.
+            Your wallet will sign one transaction on Solana devnet that stores a fingerprint of this squad. Rivals can't see your captain until the season locks. It costs about 0.002 devnet SOL. No real money.
           </Text>
           {err ? <Text style={{ fontFamily: font.bodyMedium, fontSize: 13, color: color.down }}>{err}</Text> : null}
           <Button label="Sign and lock" loading={busy} onPress={lock} />

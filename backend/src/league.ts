@@ -257,9 +257,16 @@ export async function tickSeason(seasonId: string, at = now()): Promise<LiveScor
   const tokens = pool.tokens.filter((t) => used.has(t.address))
   const prev = (await getLive(seasonId)) ?? { season: seasonId, asOf: 0, updatedAt: 0, tokens: {} as Record<string, TokenLive> }
   const liq = await poolsMulti(tokens.map((t) => t.pool.address)).catch(() => new Map())
-  const hoursNeeded = Math.ceil((asOf - season.lockTs) / HOUR) + 8
+  // Rounded up to 100, so seasons that overlap ask for the same candles and share the cache.
+  const limit = Math.min(1000, Math.ceil((Math.ceil((asOf - season.lockTs) / HOUR) + 8) / 100) * 100)
+  const candlesOf = new Map<string, Candle[]>()
+  for (let i = 0; i < tokens.length; i += 8) {
+    await Promise.all(
+      tokens.slice(i, i + 8).map(async (t) => candlesOf.set(t.address, await hourlyCandles(t.pool.address, t.address, { limit, ttl: 1800 }).catch(() => []))),
+    )
+  }
   for (const t of tokens) {
-    const candles = await hourlyCandles(t.pool.address, t.address, { limit: Math.min(1000, hoursNeeded), ttl: 1800 }).catch(() => [])
+    const candles = candlesOf.get(t.address) ?? []
     const p = prev.tokens[t.address]
     const lockPrice = p?.lockPrice ?? windowPrice(candles, season.lockTs)
     const lockLiquidity = p?.lockLiquidity ?? t.pool.liquidityUsd
