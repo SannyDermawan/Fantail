@@ -14,9 +14,14 @@ import { color, font, radius, signColor, type } from '../../ui/theme'
 
 export default function Table() {
   const insets = useSafeAreaInsets()
-  const { main: upcoming, live, tiers } = useMainSeason()
-  const main = live ?? upcoming
+  const { main: upcoming, live, tiers, seasons } = useMainSeason()
   const me = useMe()
+  // Your own running season first, then the newest running one, then the next to open.
+  const now = Date.now() / 1000
+  const own = seasons
+    .filter((s) => s.kind === 'divisions' && s.lockTs <= now && now < s.endTs && me.data?.entries.some((e) => e.season === s.id))
+    .sort((a, b) => b.lockTs - a.lockTs)[0]
+  const main = own ?? live ?? upcoming
   const { address } = useWallet()
   const myTier = me.data?.manager?.tier ?? 3
   const [tier, setTier] = useState<number | null>(null)
@@ -57,7 +62,7 @@ export default function Table() {
               onPress={() => setTier(x.tier)}
               style={{ paddingHorizontal: 14, height: 34, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: t === x.tier ? color.text : color.surface2 }}
             >
-              <Text style={{ fontFamily: font.bodySemi, fontSize: 13, color: t === x.tier ? color.bg : color.text2 }}>
+              <Text style={{ fontFamily: font.bodySemi, fontSize: 13, color: t === x.tier ? color.onGold : color.text2 }}>
                 {x.name}
                 {x.tier === myTier && me.data?.manager ? ' · you' : ''}
               </Text>
@@ -135,8 +140,7 @@ function Row({ r, me, captain, locked, pinned }: { r: StandingRow; me: boolean; 
     <Animated.View
       layout={LinearTransition.springify().damping(18)}
       style={[
-        { flexDirection: 'row', alignItems: 'center', height: 56, borderRadius: radius.row, backgroundColor: me ? '#1E1A0E' : zoneBg, marginBottom: 6, paddingRight: 12, overflow: 'hidden' },
-        me && { borderWidth: 1, borderColor: color.gold },
+        { flexDirection: 'row', alignItems: 'center', height: 56, borderRadius: radius.row, backgroundColor: me ? color.captainBg : zoneBg, borderWidth: 2, borderColor: me ? color.gold : color.ink, marginBottom: 6, paddingRight: 12, overflow: 'hidden' },
         pinned && { shadowColor: '#000', shadowOpacity: 0.9, shadowRadius: 20, elevation: 12 },
       ]}
     >
@@ -153,7 +157,7 @@ function Row({ r, me, captain, locked, pinned }: { r: StandingRow; me: boolean; 
           </View>
         )}
         <Text numberOfLines={1} style={{ fontFamily: font.bodySemi, fontSize: 15, color: color.text, flexShrink: 1 }}>
-          {me ? 'You' : r.name}
+          {me ? 'You' : r.isBot ? r.name.replace(/^BOT /, '') : r.name}
         </Text>
       </View>
       <View style={{ width: 60, flexDirection: 'row', alignItems: 'center', gap: 3 }}>

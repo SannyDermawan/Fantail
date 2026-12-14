@@ -62,7 +62,7 @@ export function CaptainBand({ small }: { small?: boolean }) {
   return (
     <View
       pointerEvents="none"
-      style={{ position: 'absolute', top: -6, right: -6, width: s, height: s, borderRadius: s / 2, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.bg }}
+      style={{ position: 'absolute', top: -6, right: -6, width: s, height: s, borderRadius: s / 2, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: color.bar }}
     >
       <IconCaptain size={small ? 14 : 18} />
     </View>
@@ -82,7 +82,7 @@ export function TokenCard({
   captain?: boolean
   replay?: boolean
 }) {
-  const h = Math.round(width * 1.46)
+  const h = Math.round(width * 1.6)
   const flags = riskFlags(t)
   const dim = state !== 'default'
   return (
@@ -91,9 +91,9 @@ export function TokenCard({
         width,
         height: h,
         borderRadius: radius.card,
-        backgroundColor: captain ? '#1E1A0E' : color.surface2,
-        borderWidth: 1,
-        borderColor: captain ? color.gold : '#FFFFFF10',
+        backgroundColor: captain ? color.captainBg : color.surface2,
+        borderWidth: 2,
+        borderColor: captain ? color.gold : color.ink,
         padding: 10,
         opacity: dim ? 0.42 : 1,
       }}

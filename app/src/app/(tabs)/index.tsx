@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMainSeason, useMe } from '../../lib/hooks'
 import { useWallet } from '../../lib/wallet'
 import { useNow } from '../../ui/countdown'
-import { FloatingArt, GBar, GText, GameBackground, GameButton, ModeCard, Panel, Pill, Scarf, Sink, TimerChip, art, g } from '../../ui/game'
+import { FloatingArt, GBar, GText, GameButton, ModeCard, Panel, Pill, Scarf, Sink, TimerChip, art, g } from '../../ui/game'
 import { font } from '../../ui/theme'
 
 const TIER = ['', 'Premier', 'Championship', 'League One']
@@ -46,7 +46,6 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1 }}>
-      <GameBackground />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: 12, paddingHorizontal: 12 }}
         showsVerticalScrollIndicator={false}

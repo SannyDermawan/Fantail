@@ -195,16 +195,15 @@ function Pitch({ picks, captain, byAddr, onSlot }: { picks: string[]; captain: s
   const w = width - 32
   const h = Math.round(w * 0.78)
   return (
-    <View style={{ marginHorizontal: 16, height: h, borderRadius: 20, backgroundColor: color.surface1, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF0A' }}>
+    <View style={{ marginHorizontal: 16, height: h, borderRadius: 20, backgroundColor: '#3BB45A', overflow: 'hidden', borderWidth: 2.5, borderColor: color.ink }}>
+      {/* Mown grass and chalk: the squad is picked onto a real pitch. */}
       <Svg width={w} height={h} style={{ position: 'absolute' }}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <Rect key={i} x={0} y={(h / 6) * i} width={w} height={h / 12} fill="#FFFFFF" opacity={0.018} />
-        ))}
-        <Rect x={10} y={10} width={w - 20} height={h - 20} rx={6} stroke={color.line} strokeOpacity={0.7} fill="none" />
-        <Line x1={10} y1={h / 2} x2={w - 10} y2={h / 2} stroke={color.line} strokeOpacity={0.7} />
-        <Circle cx={w / 2} cy={h / 2} r={h * 0.14} stroke={color.line} strokeOpacity={0.7} fill="none" />
-        <Rect x={w * 0.3} y={10} width={w * 0.4} height={h * 0.12} stroke={color.line} strokeOpacity={0.7} fill="none" />
-        <Rect x={w * 0.3} y={h - 10 - h * 0.12} width={w * 0.4} height={h * 0.12} stroke={color.line} strokeOpacity={0.7} fill="none" />
+        {Array.from({ length: 8 }, (_, i) => (i % 2 ? <Rect key={i} x={0} y={(h / 8) * i} width={w} height={h / 8} fill="#33A350" /> : null))}
+        <Rect x={10} y={10} width={w - 20} height={h - 20} rx={6} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} fill="none" />
+        <Line x1={10} y1={h / 2} x2={w - 10} y2={h / 2} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} />
+        <Circle cx={w / 2} cy={h / 2} r={h * 0.19} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} fill="none" />
+        <Rect x={w * 0.38} y={10} width={w * 0.24} height={h * 0.12} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} fill="none" />
+        <Rect x={w * 0.38} y={h - 10 - h * 0.12} width={w * 0.24} height={h * 0.12} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} fill="none" />
       </Svg>
       {FORMATION.map((pos, i) => {
         const a = picks[i]
@@ -222,10 +221,10 @@ function Pitch({ picks, captain, byAddr, onSlot }: { picks: string[]; captain: s
 function EmptySlot({ n }: { n: number }) {
   return (
     <View style={{ alignItems: 'center' }} accessibilityLabel={`Empty slot ${n}`}>
-      <View style={{ width: 60, height: 60, borderRadius: 30, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#FFFFFF33', alignItems: 'center', justifyContent: 'center' }}>
-        <IconPlus size={20} c={color.text3} />
+      <View style={{ width: 60, height: 60, borderRadius: 30, borderWidth: 2, borderStyle: 'dashed', borderColor: '#FFFFFFCC', backgroundColor: '#0F5A2A66', alignItems: 'center', justifyContent: 'center' }}>
+        <IconPlus size={20} c="#FFFFFF" />
       </View>
-      <Text style={[type.micro, { marginTop: 6 }]}>Slot {n}</Text>
+      <Text style={[type.micro, { marginTop: 4, color: '#FFFFFF', fontFamily: font.bodySemi }]}>Slot {n}</Text>
     </View>
   )
 }
@@ -249,7 +248,7 @@ function FilledSlot({ t, captain, onPress }: { t: CardToken; captain: boolean; o
       <Animated.View style={[{ alignItems: 'center' }, a]}>
         <View
           style={[
-            { width: 60, height: 60, borderRadius: 30, backgroundColor: color.surface2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: captain ? color.gold : '#FFFFFF1F' },
+            { width: 60, height: 60, borderRadius: 30, backgroundColor: color.surface2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: captain ? color.gold : '#FFFFFF' },
             captain && { shadowColor: color.gold, shadowOpacity: 0.6, shadowRadius: 14, elevation: 10 },
           ]}
         >

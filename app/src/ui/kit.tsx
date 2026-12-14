@@ -1,5 +1,6 @@
 // Shared UI primitives: pressable with game-like feedback, animated numbers, buttons, skeletons, attribution.
 import * as Haptics from 'expo-haptics'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, type ReactNode } from 'react'
 import { Linking, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native'
 import Animated, {
@@ -90,23 +91,27 @@ export function Button({
   icon?: ReactNode
   style?: StyleProp<ViewStyle>
 }) {
-  const bg = variant === 'gold' ? color.gold : variant === 'dark' ? color.surface3 : 'transparent'
-  const fg = variant === 'gold' ? color.onGold : color.text
+  // Game-style: a glossy face over a darker lip, dark outline, bold condensed label.
+  // gold = the screen's main action (green, like the lobby's Draft); dark and ghost = blue.
+  const face: [string, string, string] = variant === 'gold' ? ['#8DF29F', '#3FD164', '#22A847'] : variant === 'dark' ? ['#9BCBFF', '#4A8BFF', '#2C62E8'] : ['#6FA6F5', '#3A72D6', '#2A5DB8']
+  const lip = variant === 'gold' ? '#137A32' : '#1A3FA8'
+  const h = 50
   return (
-    <Press
-      onPress={onPress}
-      disabled={disabled || loading}
-      feedback={variant === 'gold' ? 'medium' : 'select'}
-      style={[
-        { height: 52, borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 24 },
-        variant === 'ghost' && { borderWidth: 1, borderColor: color.line },
-        style,
-      ]}
-      accessibilityLabel={label}
-    >
-      {icon}
-      <Text style={{ fontFamily: font.bodySemi, fontSize: 16, color: fg }}>{loading ? 'Working…' : label}</Text>
-    </Press>
+    <View style={[{ height: h + 5, opacity: disabled ? 0.5 : 1 }, style]}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h, borderRadius: 14, backgroundColor: lip, borderWidth: 2.5, borderColor: color.ink }} />
+      <Press
+        onPress={onPress}
+        disabled={disabled || loading}
+        feedback={variant === 'gold' ? 'medium' : 'select'}
+        style={{ height: h, borderRadius: 14, borderWidth: 2.5, borderColor: color.ink, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, paddingHorizontal: 18 }}
+        accessibilityLabel={label}
+      >
+        <LinearGradient colors={face} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" colors={['#FFFFFF66', '#FFFFFF0A']} style={{ position: 'absolute', left: 5, right: 5, top: 3, height: h * 0.42, borderRadius: 10 }} />
+        {icon}
+        <Text style={{ fontFamily: font.display, fontSize: 21, color: '#FFFFFF', letterSpacing: 0.3, textShadowColor: color.ink, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0.1 }}>{loading ? 'Working…' : label}</Text>
+      </Press>
+    </View>
   )
 }
 
@@ -198,7 +203,7 @@ export function BotBadge() {
 }
 
 export function Chip({ label, tone = 'neutral', style }: { label: string; tone?: 'neutral' | 'up' | 'down' | 'gold'; style?: StyleProp<ViewStyle> }) {
-  const c = tone === 'up' ? color.up : tone === 'down' ? color.down : tone === 'gold' ? color.gold : color.text2
+  const c = tone === 'up' ? '#8CFFBE' : tone === 'down' ? '#FFC2CA' : tone === 'gold' ? '#FFD86B' : color.text2
   const bg = tone === 'up' ? color.upTint : tone === 'down' ? color.downTint : tone === 'gold' ? color.goldTint : color.surface3
   return (
     <View style={[{ backgroundColor: bg, borderRadius: radius.chip, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' }, style]}>

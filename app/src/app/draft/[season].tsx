@@ -119,7 +119,7 @@ export default function Draft() {
       )}
 
       {season ? (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 12, backgroundColor: '#000000E6' }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 12, backgroundColor: color.bar, borderTopWidth: 2, borderTopColor: color.ink }}>
           <Button
             label={cta}
             disabled={locked || !ready}

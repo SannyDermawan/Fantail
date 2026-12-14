@@ -62,7 +62,7 @@ export default function TabsLayout() {
       tabBar={(p) => {
         const { state } = p as any
         return (
-          <LinearGradient colors={['#173A9A', '#0D2466']} style={{ paddingBottom: insets.bottom + 4, paddingTop: 6, paddingHorizontal: 4, borderTopWidth: 2, borderTopColor: g.ink }}>
+          <LinearGradient colors={['#2C5FB4', '#1D4790']} style={{ paddingBottom: insets.bottom + 4, paddingTop: 6, paddingHorizontal: 4, borderTopWidth: 2, borderTopColor: g.ink }}>
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 1.5, backgroundColor: '#FFFFFF30' }} />
             <View style={{ flexDirection: 'row', gap: 2 }}>
               {state.routes.map((r: any, i: number) => {

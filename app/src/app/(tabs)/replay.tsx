@@ -139,7 +139,7 @@ export default function Replay() {
               const s = sc[a] ?? 0
               const rugged = r.rugAt[a] != null && hour - 1 >= r.rugAt[a]
               return (
-                <View key={a} style={{ width: '31.5%', backgroundColor: a === captain ? '#1E1A0E' : color.surface2, borderRadius: 14, padding: 10, borderWidth: 1, borderColor: a === captain ? color.gold : 'transparent' }}>
+                <View key={a} style={{ width: '31.5%', backgroundColor: a === captain ? color.captainBg : color.surface2, borderRadius: 14, padding: 10, borderWidth: 1, borderColor: a === captain ? color.gold : 'transparent' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <TokenLogo uri={t.image} symbol={t.symbol} size={22} />
                     <Text style={{ fontFamily: font.displayBold, fontSize: 14, color: color.text }} numberOfLines={1}>
@@ -157,9 +157,9 @@ export default function Replay() {
 
           <Text style={[type.label, { marginTop: 18, marginBottom: 6 }]}>Replay table</Text>
           {table.map((row: any, i: number) => (
-            <Animated.View key={row.name} layout={LinearTransition.springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.row, backgroundColor: row.bot ? color.surface2 : '#1E1A0E', borderWidth: row.bot ? 0 : 1, borderColor: color.gold, paddingHorizontal: 12, marginBottom: 6, gap: 10 }}>
+            <Animated.View key={row.name} layout={LinearTransition.springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.row, backgroundColor: row.bot ? color.surface2 : color.captainBg, borderWidth: 2, borderColor: row.bot ? color.ink : color.gold, paddingHorizontal: 12, marginBottom: 6, gap: 10 }}>
               <Text style={{ width: 20, fontFamily: font.display, fontSize: 17, color: color.text2 }}>{i + 1}</Text>
-              <Text style={{ flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: color.text }}>{row.name}</Text>
+              <Text style={{ flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: color.text }}>{row.bot ? row.name.replace(/^BOT /, '') : row.name}</Text>
               {row.bot ? <BotBadge /> : null}
               <Text style={{ width: 70, textAlign: 'right', fontFamily: font.displayBold, fontSize: 17, color: signColor(row.score), fontVariant: ['tabular-nums'] }}>
                 {row.score > 0 ? '+' : ''}

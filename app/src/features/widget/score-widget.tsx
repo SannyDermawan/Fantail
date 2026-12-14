@@ -20,7 +20,7 @@ export function ScoreWidget({ d }: { d: WidgetData | null }) {
   return (
     <FlexWidget
       clickAction="OPEN_APP"
-      style={{ height: 'match_parent', width: 'match_parent', backgroundColor: '#0B0B0C', borderRadius: 24, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}
+      style={{ height: 'match_parent', width: 'match_parent', backgroundColor: '#22508F', borderRadius: 24, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}
     >
       <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
         <TextWidget text="Fantail" style={{ fontSize: 14, color: '#FFC53D', fontWeight: '700' }} />

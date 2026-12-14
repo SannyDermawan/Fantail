@@ -23,7 +23,7 @@ export default function Rules() {
       <ScreenHeader title="Rules" />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}>
         {RULES.map(([t, d]) => (
-          <View key={t} style={{ borderRadius: 16, backgroundColor: color.surface1, padding: 16, gap: 4 }}>
+          <View key={t} style={{ borderRadius: 16, backgroundColor: color.surface1, borderWidth: 2, borderColor: color.ink, padding: 16, gap: 4 }}>
             <Text style={type.ticker}>{t}</Text>
             <Text style={[type.body, { color: color.text2 }]}>{d}</Text>
           </View>

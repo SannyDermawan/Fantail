@@ -9,8 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api } from '../lib/api'
 import { useMe } from '../lib/hooks'
 import { useWallet } from '../lib/wallet'
-import { IconBack, IconChevron, IconQr } from '../ui/icons'
+import { IconChevron, IconQr } from '../ui/icons'
 import { Button, haptic, Press } from '../ui/kit'
+import { ScreenHeader } from '../ui/screen-header'
 import { color, font, type } from '../ui/theme'
 
 export default function Duels() {
@@ -39,13 +40,8 @@ export default function Duels() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 }}>
-        <Press onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Back">
-          <IconBack />
-        </Press>
-        <Text style={{ fontFamily: font.display, fontSize: 22, color: color.text }}>Duels</Text>
-      </View>
+    <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <ScreenHeader title="Duels" />
       {scan ? (
         <View style={{ flex: 1 }}>
           <CameraView
@@ -70,7 +66,7 @@ export default function Duels() {
             Same league, same rules, head to head. Your friend needs their own locked squad in the same league to accept.
           </Text>
           {code ? (
-            <View style={{ alignItems: 'center', backgroundColor: color.surface1, borderRadius: 20, padding: 24, gap: 14 }}>
+            <View style={{ alignItems: 'center', backgroundColor: color.surface1, borderWidth: 2, borderColor: color.ink, borderRadius: 20, padding: 24, gap: 14 }}>
               <View style={{ padding: 14, backgroundColor: '#FFFFFF', borderRadius: 16 }}>
                 <QRCode value={`fantail://duel/${code}`} size={200} backgroundColor="#FFFFFF" color="#000000" />
               </View>
@@ -79,7 +75,7 @@ export default function Duels() {
               <Button label="Open duel" variant="ghost" onPress={() => router.push(`/duel/${code}`)} />
             </View>
           ) : (
-            <Button label="Create a duel" icon={<IconQr size={20} c={color.onGold} />} onPress={create} />
+            <Button label="Create a duel" icon={<IconQr size={20} c="#FFFFFF" />} onPress={create} />
           )}
           <Button
             label="Scan a friend's code"
@@ -95,7 +91,7 @@ export default function Duels() {
             <View style={{ gap: 8 }}>
               <Text style={type.label}>Your duels</Text>
               {mine.data.duels.map((d) => (
-                <Press key={d.code} onPress={() => router.push(`/duel/${d.code}`)} style={{ flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 12, backgroundColor: color.surface2, paddingHorizontal: 14 }}>
+                <Press key={d.code} onPress={() => router.push(`/duel/${d.code}`)} style={{ flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 12, backgroundColor: color.surface2, borderWidth: 2, borderColor: color.ink, paddingHorizontal: 14 }}>
                   <Text style={[type.stat, { flex: 1 }]}>{d.code}</Text>
                   <Text style={type.label}>{d.b ? 'Accepted' : 'Waiting for a friend'}</Text>
                   <IconChevron />

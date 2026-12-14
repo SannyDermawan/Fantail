@@ -30,7 +30,7 @@ export default function Prizes() {
           const open = s.lockTs > now
           const picks = Object.entries(l.communityPicks as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 3)
           return (
-            <View key={s.id} style={{ borderRadius: 22, backgroundColor: color.surface1, borderWidth: 1, borderColor: color.goldTint, padding: 18, gap: 12 }}>
+            <View key={s.id} style={{ borderRadius: 22, backgroundColor: color.surface1, borderWidth: 2, borderColor: color.ink, padding: 18, gap: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <IconTrophy size={26} />
                 <View style={{ flex: 1 }}>
@@ -64,7 +64,7 @@ export default function Prizes() {
             </View>
           )
         })}
-        <View style={{ borderRadius: 18, backgroundColor: color.surface2, padding: 16, gap: 6 }}>
+        <View style={{ borderRadius: 18, backgroundColor: color.surface2, borderWidth: 2, borderColor: color.ink, padding: 16, gap: 6 }}>
           <Text style={type.ticker}>Run a league for your community</Text>
           <Text style={[type.body, { color: color.text2 }]}>
             Sponsors pick the token category and fund the prize into escrow. Their own token is left out of the pool so nobody can pump it for points.

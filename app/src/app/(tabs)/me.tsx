@@ -100,7 +100,7 @@ export default function Me() {
         <Button label="Turn on alerts" variant="dark" style={{ marginTop: 12 }} onPress={() => askNotificationPermission().then(() => checkAndNotify()).catch(() => {})} />
       </Card>
 
-      <Press onPress={() => router.push('/pro')} style={{ borderRadius: 18, padding: 18, backgroundColor: color.surface2, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Press onPress={() => router.push('/pro')} style={{ borderRadius: 18, padding: 18, backgroundColor: color.surface2, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: color.ink }}>
         <View style={{ flex: 1 }}>
           <Text style={type.ticker}>Fantail Pro</Text>
           <Text style={type.label}>Deeper CoinGecko stats, more private leagues. Coming soon.</Text>
@@ -116,5 +116,5 @@ export default function Me() {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <View style={{ borderRadius: 18, backgroundColor: color.surface1, padding: 16, borderWidth: 1, borderColor: '#FFFFFF0D' }}>{children}</View>
+  return <View style={{ borderRadius: 18, backgroundColor: color.surface1, padding: 16, borderWidth: 2, borderColor: color.ink }}>{children}</View>
 }

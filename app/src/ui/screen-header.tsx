@@ -9,7 +9,7 @@ import { color, font } from './theme'
 export function ScreenHeader({ title }: { title: string }) {
   const insets = useSafeAreaInsets()
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 + insets.top, paddingTop: insets.top, backgroundColor: color.bg }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 52 + insets.top, paddingTop: insets.top, backgroundColor: color.bar, borderBottomWidth: 2, borderBottomColor: color.ink }}>
       <Press onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Back">
         <IconBack />
       </Press>

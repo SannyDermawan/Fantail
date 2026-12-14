@@ -72,7 +72,7 @@ export default function Team() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 12 }}>
           {entries.map((e) => (
             <Press key={e.season} onPress={() => setPick(e.season)} style={{ paddingHorizontal: 14, height: 34, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: e.season === seasonId ? color.text : color.surface2 }}>
-              <Text style={{ fontFamily: font.bodySemi, fontSize: 13, color: e.season === seasonId ? color.bg : color.text2 }}>{e.name}</Text>
+              <Text style={{ fontFamily: font.bodySemi, fontSize: 13, color: e.season === seasonId ? color.onGold : color.text2 }}>{e.name}</Text>
             </Press>
           ))}
         </ScrollView>
@@ -89,7 +89,7 @@ export default function Team() {
               <Text style={type.label}>{before ? 'Scores start at lock' : 'Team score, % points'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}>
-              <Text style={{ fontFamily: font.display, fontSize: 36, color: d.zone === 'promotion' ? color.up : d.zone === 'relegation' ? color.down : color.text }}>{d.rank ? `#${d.rank}` : '–'}</Text>
+              <Text style={{ fontFamily: font.display, fontSize: 36, textShadowColor: color.ink, textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0.1, color: d.zone === 'promotion' ? color.up : d.zone === 'relegation' ? color.down : color.text }}>{d.rank ? `#${d.rank}` : '–'}</Text>
               <Chip label={d.zone === 'promotion' ? 'Promotion zone' : d.zone === 'relegation' ? 'Relegation zone' : `of ${d.of}`} tone={d.zone === 'promotion' ? 'up' : d.zone === 'relegation' ? 'down' : 'neutral'} />
             </View>
           </View>
@@ -143,7 +143,7 @@ function CaptainCard({ t }: { t: LiveToken }) {
   const { width } = useWindowDimensions()
   const c = t.rugged ? color.text3 : signColor(t.score)
   return (
-    <View style={{ marginTop: 18, borderRadius: 20, backgroundColor: '#1E1A0E', borderWidth: 1, borderColor: color.gold, padding: 16, shadowColor: color.gold, shadowOpacity: 0.35, shadowRadius: 24, elevation: 8 }}>
+    <View style={{ marginTop: 18, borderRadius: 20, backgroundColor: color.captainBg, borderWidth: 2.5, borderColor: color.gold, padding: 16, shadowColor: color.gold, shadowOpacity: 0.35, shadowRadius: 24, elevation: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <TokenLogo uri={t.image} symbol={t.symbol} size={52} />
         <View style={{ flex: 1 }}>
@@ -169,7 +169,7 @@ function MiniCard({ t }: { t: LiveToken }) {
   const w = (width - 32 - 10) / 2
   const c = t.rugged ? color.text3 : signColor(t.score)
   return (
-    <View style={{ width: w, borderRadius: 16, backgroundColor: color.surface2, padding: 12, opacity: t.rugged ? 0.7 : 1 }}>
+    <View style={{ width: w, borderRadius: 16, backgroundColor: color.surface2, borderWidth: 2, borderColor: color.ink, padding: 12, opacity: t.rugged ? 0.7 : 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <TokenLogo uri={t.image} symbol={t.symbol} size={30} />
         <Text style={[type.ticker, { fontSize: 17, flex: 1 }]} numberOfLines={1}>

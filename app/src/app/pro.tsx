@@ -16,7 +16,7 @@ export default function Pro() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <Text style={[type.body, { color: color.text2 }]}>Coming after the hackathon. Playing stays free: Pro never buys points, better cards or a place in a prize league.</Text>
         {PERKS.map(([t, d]) => (
-          <View key={t} style={{ borderRadius: 18, backgroundColor: color.surface1, padding: 16, gap: 4 }}>
+          <View key={t} style={{ borderRadius: 18, backgroundColor: color.surface1, borderWidth: 2, borderColor: color.ink, padding: 16, gap: 4 }}>
             <Text style={type.ticker}>{t}</Text>
             <Text style={[type.body, { color: color.text2 }]}>{d}</Text>
           </View>

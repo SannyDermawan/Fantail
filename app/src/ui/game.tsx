@@ -15,13 +15,13 @@ export const g = {
   blue: '#2F6BFF',
   blueDeep: '#1D47C9',
   navy: '#0F2A78',
-  ink: '#071437',
-  panel: '#142B62F0',
-  panelHi: '#1D3A80',
-  edge: '#4C74CC',
+  ink: '#0F2A5E',
+  panel: '#22508FF2',
+  panelHi: '#2C5FA6',
+  edge: '#78A3EA',
   text: '#FFFFFF',
-  text2: '#B4C8F0',
-  bar: '#0B1B4A',
+  text2: '#D6E3FB',
+  bar: '#1A4389',
   green: '#35C759',
   greenDeep: '#1C8A3A',
   orange: '#FF8A2B',
@@ -67,26 +67,26 @@ export function GameBackground() {
       <Svg width={w} height={h}>
         <Defs>
           <SvgLinear id="base" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#2A63C4" />
-            <Stop offset="0.45" stopColor="#3474D6" />
-            <Stop offset="1" stopColor="#2457B5" />
+            <Stop offset="0" stopColor="#4683DA" />
+            <Stop offset="0.45" stopColor="#5895E3" />
+            <Stop offset="1" stopColor="#3F7BD3" />
           </SvgLinear>
           <Pattern id="dia" width={t} height={t} patternUnits="userSpaceOnUse">
-            <Path d={`M${t / 2} 0 L${t} ${t / 2} L${t / 2} ${t} L0 ${t / 2} Z`} fill="#FFFFFF" fillOpacity={0.05} stroke="#123E94" strokeOpacity={0.45} strokeWidth={1.5} />
+            <Path d={`M${t / 2} 0 L${t} ${t / 2} L${t / 2} ${t} L0 ${t / 2} Z`} fill="#FFFFFF" fillOpacity={0.06} stroke="#2D64BD" strokeOpacity={0.5} strokeWidth={1.5} />
           </Pattern>
           <RadialGradient id="lit" cx="50%" cy="40%" rx="70%" ry="38%">
-            <Stop offset="0" stopColor="#9CC8FF" stopOpacity={0.42} />
+            <Stop offset="0" stopColor="#BFDCFF" stopOpacity={0.4} />
             <Stop offset="1" stopColor="#9CC8FF" stopOpacity={0} />
           </RadialGradient>
           <SvgLinear id="edgeL" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#0A2260" stopOpacity={0.45} />
+            <Stop offset="0" stopColor="#1D4C9C" stopOpacity={0.4} />
             <Stop offset="0.18" stopColor="#0A2260" stopOpacity={0} />
             <Stop offset="0.82" stopColor="#0A2260" stopOpacity={0} />
-            <Stop offset="1" stopColor="#0A2260" stopOpacity={0.45} />
+            <Stop offset="1" stopColor="#1D4C9C" stopOpacity={0.4} />
           </SvgLinear>
           <SvgLinear id="foot" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0.6" stopColor="#0A2260" stopOpacity={0} />
-            <Stop offset="1" stopColor="#0A2260" stopOpacity={0.5} />
+            <Stop offset="1" stopColor="#1D4C9C" stopOpacity={0.45} />
           </SvgLinear>
         </Defs>
         <Rect width={w} height={h} fill="url(#base)" />
@@ -308,7 +308,7 @@ export function TimerChip({ label, to, done }: { label: string; to: number; done
   const now = useNow(1000)
   const left = to - now
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#071437E6', borderRadius: 12, borderWidth: 2, borderColor: g.ink, paddingLeft: 4, paddingRight: 12, height: 32, gap: 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#163A7AE6', borderRadius: 12, borderWidth: 2, borderColor: g.ink, paddingLeft: 4, paddingRight: 12, height: 32, gap: 4 }}>
       <Image source={art.stopwatch} style={{ width: 30, height: 30, marginTop: -4 }} contentFit="contain" />
       {left > 0 ? (
         <>
@@ -327,7 +327,7 @@ export function Pill({ icon, value, color = g.text, onPress, badge }: { icon: nu
   return (
     <Sink onPress={onPress} lip={2} style={{ flex: 1 }}>
       <View style={{ height: 34, justifyContent: 'center' }}>
-        <View style={{ marginLeft: 16, height: 28, borderRadius: 9, backgroundColor: '#070F2EE6', borderWidth: 2, borderColor: g.ink, justifyContent: 'center', paddingLeft: 24, paddingRight: 6 }}>
+        <View style={{ marginLeft: 16, height: 28, borderRadius: 9, backgroundColor: '#163A7AE6', borderWidth: 2, borderColor: g.ink, justifyContent: 'center', paddingLeft: 24, paddingRight: 6 }}>
           <GText size={value.length > 6 ? 15 : 17} color={color} numberOfLines={1}>{value}</GText>
         </View>
         <Image source={icon} style={{ position: 'absolute', left: 0, width: 38, height: 38 }} contentFit="contain" />

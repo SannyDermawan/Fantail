@@ -68,7 +68,7 @@ export default function Duel() {
 
 function Side({ name, score, lead, you }: { name: string; score: number | null; lead: boolean; you: boolean }) {
   return (
-    <View style={{ flex: 1, borderRadius: 20, padding: 16, backgroundColor: color.surface1, borderWidth: lead ? 1.5 : 1, borderColor: lead ? color.gold : '#FFFFFF0D', gap: 8, minHeight: 150 }}>
+    <View style={{ flex: 1, borderRadius: 20, padding: 16, backgroundColor: color.surface1, borderWidth: lead ? 1.5 : 1, borderColor: lead ? color.gold : color.ink, gap: 8, minHeight: 150 }}>
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Text style={[type.ticker, { flexShrink: 1 }]} numberOfLines={1}>
           {name}

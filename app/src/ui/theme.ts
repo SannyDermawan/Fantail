@@ -1,22 +1,28 @@
 // Design tokens. See docs/DESIGN.md. Change both together.
 export const color = {
-  bg: '#000000',
-  surface1: '#0B0B0C',
-  surface2: '#141416',
-  surface3: '#1C1C1F',
-  line: '#2A2A2E',
-  text: '#F5F5F7',
-  text2: '#A1A1A8',
-  text3: '#76767E',
+  // Screens are transparent: the game backdrop (soft blue, diamond tiles) is drawn once behind every screen.
+  bg: 'transparent',
+  base: '#4A88DD',
+  bar: '#1A4389',
+  ink: '#0F2A5E',
+  surface1: '#22508F',
+  surface2: '#2A5DA3',
+  surface3: '#3369B3',
+  line: '#183F7E',
+  text: '#FFFFFF',
+  text2: '#D6E3FB',
+  text3: '#ABC1EA',
+  captainBg: '#3C5C8E',
   gold: '#FFC53D',
   goldDeep: '#B8860B',
   onGold: '#120D00',
-  up: '#2FD67B',
-  down: '#FF5468',
-  bot: '#7C8CFF',
-  upTint: '#2FD67B14',
-  downTint: '#FF546814',
-  goldTint: '#FFC53D1F',
+  // Brighter than on black: these sit on blue.
+  up: '#5CF59A',
+  down: '#FF7385',
+  bot: '#C9D4FF',
+  upTint: '#0E6B3CCC',
+  downTint: '#8A2333CC',
+  goldTint: '#7A5806CC',
 } as const
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 48 } as const
@@ -31,10 +37,15 @@ export const font = {
   bodySemi: 'Barlow_600SemiBold',
 } as const
 
+/** A hard dark drop under display text, the way the lobby letters things. */
+function drop(y: number) {
+  return { textShadowColor: '#0F2A5E', textShadowOffset: { width: 0, height: y }, textShadowRadius: 0.1 }
+}
+
 export const type = {
-  hero: { fontFamily: font.display, fontSize: 64, lineHeight: 66, color: color.text, fontVariant: ['tabular-nums'] as const },
-  title: { fontFamily: font.display, fontSize: 32, lineHeight: 36, color: color.text },
-  ticker: { fontFamily: font.displayBold, fontSize: 20, lineHeight: 22, color: color.text },
+  hero: { fontFamily: font.display, fontSize: 64, lineHeight: 66, color: color.text, fontVariant: ['tabular-nums'] as const, ...drop(4) },
+  title: { fontFamily: font.display, fontSize: 32, lineHeight: 36, color: color.text, ...drop(2.5) },
+  ticker: { fontFamily: font.displayBold, fontSize: 20, lineHeight: 22, color: color.text, ...drop(1.5) },
   stat: { fontFamily: font.displaySemi, fontSize: 18, lineHeight: 20, color: color.text, fontVariant: ['tabular-nums'] as const },
   body: { fontFamily: font.body, fontSize: 15, lineHeight: 21, color: color.text },
   label: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 17, color: color.text2 },
