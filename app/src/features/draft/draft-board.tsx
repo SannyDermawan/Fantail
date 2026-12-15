@@ -344,7 +344,7 @@ function DraggableCard({
       .activeOffsetY(-10)
       .failOffsetY(10)
       .failOffsetX([-16, 16])
-      .blocksExternalGesture(pageRef)
+      .blocksExternalGesture(pageRef as RefObject<any>)
       .onStart(() => {
         lift.value = withTiming(1, { duration: 120 })
         runOnJS(haptic.light)()
