@@ -37,7 +37,7 @@
 
 | Live on Solana devnet | Tested | Real market data |
 |---|---|---|
-| [Anchor program](https://explorer.solana.com/address/DaUTpxayNe54yjr67qFovZLThjtdPSx2ArXc1D1hA2j6?cluster=devnet) with nine seasons open, squads locked from a phone, and a funded prize escrow ([proof](#on-chain-proof)) | 8 program tests on LiteSVM and 30 backend tests; the full draft, lock and score flow run on a real Android phone | Every token, card cost, score and replay comes from the [CoinGecko API](#how-coingecko-api-is-used). Bots are always labelled BOT |
+| [Anchor program](https://explorer.solana.com/address/DaUTpxayNe54yjr67qFovZLThjtdPSx2ArXc1D1hA2j6?cluster=devnet) with nine seasons created, squads locked from a phone, and a funded prize escrow ([proof](#on-chain-proof)) | 8 program tests on LiteSVM and 30 backend tests; the full draft, lock and score flow run on a real Android phone | Every token, card cost, score and replay comes from the [CoinGecko API](#how-coingecko-api-is-used). Bots are always labelled BOT |
 
 > **No real money.** Everything on-chain runs on devnet, prizes are labelled test tokens, and players never pay to enter.
 
@@ -119,7 +119,7 @@ Every transaction is on Solana devnet.
 | Fund its prize, 1,000 test USDC (`fund_prize`) | [`vXuJiJYJ…GJLzrD4SV`](https://explorer.solana.com/tx/vXuJiJYJXMEAazKvRAj8snBNGLThWwJr2QnqAv2LytWVLH7GpAbqe3Bf6TLmcXL2gNQqqk2VhyyyPTGJLzrD4SV?cluster=devnet) |
 | The escrow vault holding the prize | [`J7vW5cCE…dppRDBPK`](https://explorer.solana.com/address/J7vW5cCEhcbbn5Bw9KsgmaDBH4gRGqoLhWzCdppRDBPK?cluster=devnet) |
 
-**Open seasons.** One locks every day at 21:00 UTC through 22 December 2026, so there is always a squad to draft:
+**Seasons.** One locks every day at 21:00 UTC through 22 December 2026, so there is always a squad to draft:
 
 | Season | Locks (UTC) | Created in |
 |---|---|---|
