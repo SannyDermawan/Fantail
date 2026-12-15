@@ -1,8 +1,8 @@
 // The draft board: a pitch with five slots, a budget bar and a hand of token cards.
 // Drag a card up onto the pitch (or tap it, then "Add to squad"). Tap a filled slot to make it captain or remove it.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react'
 import { Text, View, useWindowDimensions } from 'react-native'
-import { FlatList, Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { FlatList, Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -31,7 +31,10 @@ export function DraftBoard({
   captain,
   onChange,
   locked,
+  pageRef,
 }: {
+  /** The page's scroll view: it waits for a card drag to fail before it scrolls. */
+  pageRef: RefObject<ComponentRef<typeof ScrollView> | null>
   tokens: CardToken[]
   budget: number
   replay?: boolean
@@ -127,6 +130,7 @@ export function DraftBoard({
             width={cardW}
             state={picks.includes(item.address) ? 'picked' : canAfford(item) ? 'default' : 'unaffordable'}
             replay={replay}
+            pageRef={pageRef}
             onTap={() => setDetail(item)}
             onDropUp={() => add(item)}
           />
@@ -306,9 +310,11 @@ function DraggableCard({
   width,
   state,
   replay,
+  pageRef,
   onTap,
   onDropUp,
 }: {
+  pageRef: RefObject<ComponentRef<typeof ScrollView> | null>
   t: CardToken
   width: number
   state: 'default' | 'picked' | 'unaffordable'
@@ -333,9 +339,12 @@ function DraggableCard({
     tapRef.current()
   }, [])
   const gesture = useMemo(() => {
+    // Up is always a drag; down scrolls the page and sideways scrolls the tray.
     const pan = Gesture.Pan()
-      .activeOffsetY([-14, 14])
+      .activeOffsetY(-10)
+      .failOffsetY(10)
       .failOffsetX([-16, 16])
+      .blocksExternalGesture(pageRef)
       .onStart(() => {
         lift.value = withTiming(1, { duration: 120 })
         runOnJS(haptic.light)()

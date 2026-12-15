@@ -107,15 +107,16 @@ app.get('/api/seasons/:id/live/:manager', async (c) => {
   const tokens = entry.tokens.map((t) => {
     const p = pool?.tokens.find((x) => x.address === t)
     const l = live?.tokens[t]
-    return { address: t, symbol: p?.symbol, name: p?.name, image: p?.image, cost: p?.cost, captain: t === entry.captain, ...l }
+    return { address: t, symbol: p?.symbol, name: p?.name, image: p?.image, cost: p?.cost, captain: t === entry.captain, lockPrice: null, price: null, liquidity: null, score: 0, rugged: false, series: [], ...l }
   })
   return c.json({
     season,
     tokens,
     team: scoreSquad(entry, live),
-    rank: me?.rank ?? null,
+    // No ranking before the first score: everyone is level at lock.
+    rank: live ? (me?.rank ?? null) : null,
     of: rows.length,
-    zone: me?.zone ?? null,
+    zone: live ? (me?.zone ?? null) : null,
     asOf: live?.asOf ?? null,
     committed: { tx: entry.tx, explorer: entry.tx ? explorer('tx', entry.tx) : null, at: entry.committedAt, hash: entry.hash },
     attribution: ATTRIBUTION,
@@ -142,9 +143,9 @@ app.get('/api/me/:wallet', async (c) => {
       lockTs: s.lockTs,
       endTs: s.endTs,
       team: scoreSquad(sq, live),
-      rank: me?.rank ?? null,
+      rank: live ? (me?.rank ?? null) : null,
       of: rows.length,
-      zone: me?.zone ?? null,
+      zone: live ? (me?.zone ?? null) : null,
       captain: { address: sq.captain, score: cap?.score ?? 0, rugged: cap?.rugged ?? false },
       rugged: sq.tokens.filter((t) => live?.tokens[t]?.rugged),
       asOf: live?.asOf ?? null,

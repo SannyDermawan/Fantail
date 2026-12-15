@@ -1,7 +1,7 @@
 // Draft screen: build a squad of five within the salary cap, pick a captain, lock it on Solana devnet.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type ComponentRef } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -20,6 +20,7 @@ import { color, font, type } from '../../ui/theme'
 export default function Draft() {
   const { season: id } = useLocalSearchParams<{ season: string }>()
   const insets = useSafeAreaInsets()
+  const pageRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const qc = useQueryClient()
   const wallet = useWallet()
   const q = useQuery({ queryKey: ['season', id], queryFn: () => api.season(id!) })
@@ -111,8 +112,8 @@ export default function Draft() {
           <Button label="Try again" variant="dark" onPress={() => q.refetch()} />
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-          <DraftBoard tokens={tokens} budget={q.data!.pool.budget} picks={picks} captain={captain} locked={locked} onChange={(p, c) => (setPicks(p), setCaptain(c))} />
+        <ScrollView ref={pageRef} contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+          <DraftBoard pageRef={pageRef} tokens={tokens} budget={q.data!.pool.budget} picks={picks} captain={captain} locked={locked} onChange={(p, c) => (setPicks(p), setCaptain(c))} />
           <Text style={[type.label, { paddingHorizontal: 16, marginTop: 4 }]}>Drag a card up to add it. Tap a player on the pitch to make them captain.</Text>
           <Attribution style={{ paddingHorizontal: 16 }} />
         </ScrollView>

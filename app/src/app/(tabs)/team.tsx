@@ -25,7 +25,11 @@ export default function Team() {
   const seasonId = pick ?? runningEntry(entries)?.season ?? entries.find((e) => e.season === main?.id)?.season ?? entries[0]?.season
   const q = useQuery({
     queryKey: ['live', seasonId, address],
-    queryFn: () => api.live(seasonId!, address!),
+    queryFn: async () => {
+      const r = await api.live(seasonId!, address!)
+      // Before lock there is nothing to score yet.
+      return { ...r, tokens: r.tokens.map((t) => ({ ...t, score: t.score ?? 0, series: t.series ?? [] })) }
+    },
     enabled: !!seasonId && !!address,
     refetchInterval: 60_000,
   })

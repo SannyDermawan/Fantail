@@ -73,7 +73,7 @@ export default function Home() {
               </View>
               <GBar value={goal} />
               <Text style={{ fontFamily: font.bodySemi, fontSize: 11.5, color: g.text2 }} numberOfLines={1}>
-                {!wallet.address ? 'Tap to connect a wallet' : playing?.rank ? `Rank ${playing.rank} of ${of}. Top 3 move up a division.` : 'Season goal: draft 5 tokens, finish top 3'}
+                {!wallet.address ? 'Tap to connect a wallet' : playing?.rank ? `Rank ${playing.rank} of ${of}. Top 3 move up a division.` : playing ? 'Squad set. Scores start at kick-off.' : 'Season goal: draft 5 tokens, finish top 3'}
               </Text>
             </View>
           </Panel>

@@ -326,6 +326,13 @@ export function scoreSquad(entry: SquadEntry, live: LiveScores | null): number {
   return teamScore(scores, entry.tokens, entry.captain)
 }
 
+/** A division has 20 seats: people always sit, BOT managers only fill what is left. */
+export function seat<T extends { id: string; m: { isBot: boolean } }>(rows: T[]): T[] {
+  const people = rows.filter((r) => !r.m.isBot)
+  const bots = rows.filter((r) => r.m.isBot).sort((a, b) => (a.id < b.id ? -1 : 1))
+  return [...people, ...bots.slice(0, Math.max(0, DIVISION_SIZE - people.length))]
+}
+
 export async function standings(seasonId: string, tier?: number, division = 0): Promise<StandingRow[]> {
   const season = await getSeason(seasonId)
   if (!season) return []
@@ -336,7 +343,7 @@ export async function standings(seasonId: string, tier?: number, division = 0): 
     .map((s) => ({ s, m: managers.get(s.manager) }))
     .filter(({ m }) => m && (season.kind !== 'divisions' || tier == null || (m.tier === tier && m.division === division)))
     .map(({ s, m }) => ({ id: s.manager, score: scoreSquad(s, live), committedAt: s.committedAt, m: m!, s }))
-  const ranked = rank(rows)
+  const ranked = rank(season.kind === 'divisions' && tier != null ? seat(rows) : rows)
   const moves = season.kind === 'divisions' && tier != null ? movements(ranked.map((r) => r.id), tier, 1, BOTTOM_TIER) : {}
   return ranked.map((r, i) => ({
     manager: r.id,

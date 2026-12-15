@@ -2,9 +2,10 @@
 // raised panels, resource pills and outlined display text. Art lives in assets/game/out (see scripts/design/slice_sheets.py).
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { Animated as NativeAnimated, Easing as NativeEasing, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import Svg, { Circle, Defs, G, Line, LinearGradient as SvgLinear, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { fmtDuration, useNow } from './countdown'
 import { haptic } from './kit'
@@ -159,15 +160,11 @@ export function StrokeText({ children, size = 30, color = g.text, stroke = g.ink
 
 /** A diagonal band of light that sweeps across its parent every few seconds. */
 export function Shine({ width, height, every = 3200 }: { width: number; height: number; every?: number }) {
-  const x = useSharedValue(-width)
-  useEffect(() => {
-    x.value = withRepeat(withSequence(withTiming(-width, { duration: 0 }), withTiming(width * 1.4, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(width * 1.4, { duration: every - 900 })), -1)
-  }, [x, width, every])
-  const a = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { skewX: '-22deg' }] }))
+  const t = useLoop((v) => NativeAnimated.loop(NativeAnimated.sequence([NativeAnimated.timing(v, { toValue: 1, duration: 900, easing: NativeEasing.inOut(NativeEasing.quad), useNativeDriver: true }), NativeAnimated.delay(every - 900)])))
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -10, height: height + 20, width: width * 0.22 }, a]}>
+    <NativeAnimated.View pointerEvents="none" style={{ position: 'absolute', top: -10, height: height + 20, width: width * 0.22, transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [-width * 0.4, width * 1.4] }) }, { skewX: '-22deg' }] }}>
       <LinearGradient start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} colors={['#FFFFFF00', '#FFFFFF66', '#FFFFFF00']} style={{ flex: 1 }} />
-    </Animated.View>
+    </NativeAnimated.View>
   )
 }
 
@@ -343,19 +340,31 @@ export function Pill({ icon, value, color = g.text, onPress, badge }: { icon: nu
 
 /** The hero art floats gently over its spotlight. */
 export function FloatingArt({ source, size }: { source: number; size: number }) {
-  const y = useSharedValue(0)
-  useEffect(() => {
-    y.value = withRepeat(withSequence(withTiming(-7, { duration: 1800, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 1800, easing: Easing.inOut(Easing.sin) })), -1)
-  }, [y])
-  const a = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))
+  const t = useLoop((v) => {
+    const move = (toValue: number) => NativeAnimated.timing(v, { toValue, duration: 1800, easing: NativeEasing.inOut(NativeEasing.sin), useNativeDriver: true })
+    return NativeAnimated.loop(NativeAnimated.sequence([move(1), move(0)]))
+  })
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {/* Kept as one GPU texture while it moves, so the float costs a transform, not a redraw. */}
-      <Animated.View style={a} renderToHardwareTextureAndroid shouldRasterizeIOS>
-        <Image source={source} style={{ width: size, height: size }} contentFit="contain" />
-      </Animated.View>
-    </View>
+    <NativeAnimated.View style={{ width: size, height: size, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) }] }}>
+      <Image source={source} style={{ width: size, height: size }} contentFit="contain" />
+    </NativeAnimated.View>
   )
+}
+
+/** Runs a native-driver loop only while its screen is in front, so other tabs cost nothing. */
+function useLoop(make: (v: NativeAnimated.Value) => NativeAnimated.CompositeAnimation) {
+  const v = useRef(new NativeAnimated.Value(0)).current
+  useFocusEffect(
+    useCallback(() => {
+      const run = make(v)
+      run.start()
+      return () => {
+        run.stop()
+        v.setValue(0)
+      }
+    }, []),
+  )
+  return v
 }
 
 /** A thin progress bar in the game style. */

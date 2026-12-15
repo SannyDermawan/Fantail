@@ -2,7 +2,7 @@
 // Nothing here touches the real tables. Labelled "Replay" everywhere.
 import { useQuery } from '@tanstack/react-query'
 import * as Notifications from 'expo-notifications'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { Text, View } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
 import Animated, { LinearTransition } from 'react-native-reanimated'
@@ -21,6 +21,7 @@ const PLAY_MS = 60_000
 
 export default function Replay() {
   const insets = useSafeAreaInsets()
+  const pageRef = useRef<ComponentRef<typeof ScrollView>>(null)
   // Prefer the server copy; fall back to the copy shipped in the APK so replay works offline.
   const q = useQuery({ queryKey: ['replay'], queryFn: api.replay, retry: 0 })
   const fallback: any = (bundled as any).empty ? null : bundled
@@ -98,7 +99,7 @@ export default function Replay() {
 
   const day = Math.min(7, Math.floor(hour / 24) + 1)
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}>
+    <ScrollView ref={pageRef} style={{ flex: 1, backgroundColor: color.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}>
       <View style={{ paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Chip label="Replay" tone="gold" />
@@ -115,7 +116,7 @@ export default function Replay() {
       {phase === 'draft' ? (
         <>
           <View style={{ marginTop: 14 }}>
-            <DraftBoard tokens={tokens} budget={r.budget} replay picks={picks} captain={captain} onChange={(p, c) => (setPicks(p), setCaptain(c))} />
+            <DraftBoard pageRef={pageRef} tokens={tokens} budget={r.budget} replay picks={picks} captain={captain} onChange={(p, c) => (setPicks(p), setCaptain(c))} />
           </View>
           <View style={{ paddingHorizontal: 16, marginTop: 8 }}>
             <Button
