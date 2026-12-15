@@ -19,7 +19,8 @@ await build({
   logLevel: 'warning',
 })
 cpSync('data/replay.json', `${fn}/data/replay.json`)
-writeFileSync(`${fn}/.vc-config.json`, JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 60 }))
+// sin1 sits next to the Turso database in Singapore.
+writeFileSync(`${fn}/.vc-config.json`, JSON.stringify({ runtime: 'nodejs22.x', handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, maxDuration: 60, regions: ['sin1'] }))
 writeFileSync(
   `${out}/config.json`,
   JSON.stringify({ version: 3, routes: [{ src: '/.*', dest: '/index' }], crons: [{ path: '/api/health', schedule: '10 9 * * *' }] }),

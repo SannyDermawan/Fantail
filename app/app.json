@@ -16,7 +16,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "permissions": ["android.permission.CAMERA", "android.permission.POST_NOTIFICATIONS", "android.permission.VIBRATE"]
     },
-    "extra": { "apiUrl": "http://10.0.2.2:8787" },
+    "extra": { "apiUrl": "https://fantail-api.vercel.app" },
     "plugins": [
       ["expo-dev-client", { "showMenuAtLaunch": false, "skipOnboarding": true }],
       "expo-router",

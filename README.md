@@ -99,10 +99,10 @@ In a second terminal:
 ```
 cd app
 npm install
-npx expo run:android
+EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 npx expo run:android
 ```
 
-The app expects the backend at `http://10.0.2.2:8787`, which is your computer as seen from the Android emulator. Set `EXPO_PUBLIC_API_URL` to use another address.
+`10.0.2.2` is your computer as seen from the Android emulator. Without `EXPO_PUBLIC_API_URL` the app uses the hosted backend.
 
 The program builds in WSL with Anchor 1.2.1: `scripts/program.sh build`, `test` or `deploy`.
 
