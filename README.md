@@ -38,6 +38,8 @@ Full rules: [docs/RULES.md](docs/RULES.md).
 
 To lock a squad, set your wallet app to **devnet** and have a little devnet SOL in it ([faucet](https://faucet.solana.com)). Locking costs about 0.002 devnet SOL.
 
+Phantom may warn that the app is new or can't be verified. Fantail's domain and app are linked in [`assetlinks.json`](https://fantail-api.vercel.app/.well-known/assetlinks.json), and it only ever asks for devnet transactions. Approve within a minute, because Solana transactions expire.
+
 ## How CoinGecko API is used
 
 The app never holds an API key. It talks to the Fantail backend, which makes every CoinGecko call, caches the responses and stays under a per-minute limit.

@@ -32,9 +32,9 @@ export function useWallet() {
   async function verifySeeker() {
     const { nonce } = await api.nonce()
     const out = await w.signIn({
-      domain: 'fantail.app',
+      domain: 'fantail-api.vercel.app',
       statement: 'Sign in to Fantail to unlock Seeker prize leagues. This does not move any funds.',
-      uri: 'https://fantail.app',
+      uri: 'https://fantail-api.vercel.app',
       nonce,
     } as any)
     return api.verify({

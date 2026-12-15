@@ -24,7 +24,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {})
 
 // Writes go to devnet only. Mainnet is read on the backend (CoinGecko data, Seeker Genesis Token check).
 const devnet = createSolanaDevnet()
-export const identity: AppIdentity = { name: 'Fantail', uri: 'https://fantail.app', icon: 'favicon.png' }
+export const identity: AppIdentity = { name: 'Fantail', uri: 'https://fantail-api.vercel.app', icon: 'favicon.png' }
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 
 // A solid strip behind the status bar, so scrolled content never runs under the clock and icons.

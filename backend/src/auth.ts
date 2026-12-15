@@ -11,7 +11,7 @@ import { MAINNET_RPC_URL } from './chain.js'
 import { del, get, put } from './store.js'
 import { ensureManager } from './league.js'
 
-export const SIWS_DOMAIN = process.env.SIWS_DOMAIN ?? 'fantail.app'
+export const SIWS_DOMAIN = process.env.SIWS_DOMAIN ?? 'fantail-api.vercel.app'
 
 export async function newNonce() {
   const nonce = randomBytes(12).toString('hex')

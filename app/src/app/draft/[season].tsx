@@ -17,6 +17,14 @@ import { Sheet } from '../../ui/sheet'
 import { TokenLogo, type CardToken } from '../../ui/token-card'
 import { color, font, type } from '../../ui/theme'
 
+/** Wallet and network failures arrive as raw exceptions; say what to do instead. */
+function lockError(m: string) {
+  if (/timeout|timed out|blockhash|expired/i.test(m)) return 'The lock did not go through in time. Tap Sign and lock again, and approve it in your wallet within a minute.'
+  if (/cancel|declin|reject|not signed/i.test(m)) return 'You closed the request in your wallet. Your squad is not locked yet.'
+  if (/fetch|network/i.test(m)) return 'No connection. Check your internet and try again.'
+  return m
+}
+
 export default function Draft() {
   const { season: id } = useLocalSearchParams<{ season: string }>()
   const insets = useSafeAreaInsets()
@@ -76,7 +84,7 @@ export default function Draft() {
       qc.invalidateQueries({ queryKey: ['leagues'] })
       askNotificationPermission().catch(() => {})
     } catch (e) {
-      setErr((e as Error).message)
+      setErr(lockError((e as Error).message))
     } finally {
       setBusy(false)
     }
