@@ -11,6 +11,7 @@ app/.agents/
 docs/*
 !docs/RULES.md
 !docs/screenshots/
+!docs/readme/
 scripts/design/
 app/skills-lock.json
 
