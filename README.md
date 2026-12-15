@@ -4,6 +4,10 @@ Fantasy football for Solana's long tail. Draft five tokens, pick a captain, and 
 
 Fantail is a native Android app for Solana Seeker, built for the Long Tail hackathon (CoinGecko x Superteam), Seeker Mobile Apps track.
 
+[![Watch the Fantail demo video](docs/screenshots/video.jpg)](https://youtu.be/d7AtmmnxulI)
+
+**[Watch the demo video (2:26)](https://youtu.be/d7AtmmnxulI)** · **[Download the APK](https://github.com/SannyDermawan/Fantail/releases/latest/download/fantail.apk)**
+
 | Lobby | Draft | Replay | Prize cup |
 |---|---|---|---|
 | ![Lobby](docs/screenshots/home.png) | ![Draft](docs/screenshots/draft.png) | ![Replay result](docs/screenshots/replay.png) | ![Prize cup](docs/screenshots/cup.png) |
